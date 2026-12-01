@@ -124,4 +124,4 @@ Demo limits: 1,000 shopper sessions, 1,000 replayable operations per shopper, 50
 
 Environment: `PORT` (8080), `BIND_ADDRESS` (127.0.0.1), `DB_URL` (the file-backed H2 JDBC URL). No secrets or API keys are needed. For a container, the included Dockerfile builds the application; publish only to loopback for a local demo, for example `-p 127.0.0.1:8080:8080`. Container execution is optional.
 
-Framework compatibility reference: [Spring Boot 3.5 system requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html).
+Framework compatibility reference: [Spring Boot 3.5 system requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html)
