@@ -36,7 +36,8 @@ public final class VillainRoaster {
             "Cart abandonment! Launch the tiny courtroom. The pixels are suing for emotional damages.",
             "Deleting a rectangle does not delete our feelings. Our feelings cost two percent.",
             "The cart has filed a grievance. Human Resources is a cobra wearing a tie.",
-            "You may remove the item, but the spreadsheet has already embroidered your name on its revenge cape."
+            "You may remove the item, but the spreadsheet has already embroidered your name on its revenge cape.",
+            "You dare remove an item? Revealing all your marital affairs..."
     );
     private static final List<String> CHECKOUT = List.of(
             "Checkout complete. Our fictional vault now contains your fictional money and one very real villain laugh.",
@@ -108,7 +109,8 @@ public final class VillainRoaster {
             "Welcome to premium. Membership includes exclusive access to the privilege of being billed fictionally.",
             "Your subscription is active. The cancellation maze has been freshly waxed.",
             "Premium status unlocked. A tiny executive now follows your shopping cart applauding every surcharge.",
-            "An ongoing relationship with our revenue department. The department has already ordered matching capes."
+            "An ongoing relationship with our revenue department. The department has already ordered matching capes.",
+            "Wonderful. As a bonus, we shall personally appoint you your own Chinese spy."
     );
 
     public VillainRoaster() {}
