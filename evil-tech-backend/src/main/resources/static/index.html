@@ -2407,8 +2407,20 @@
         $('modalAddBtn').onclick = () => state.selected && addProduct(state.selected.id).catch(handle);
 
         $('warrantyBtn').onclick =
-                () => state.selected && api('/api/warranty/spin', {method: 'POST', mutate: true, body: {productId: state.selected.id}
-                }).then(r => toast(`Warranty: ${r.prize}`, r.roast?.text || `${money(r.mockFee, r.currency || 'HUF')} mock fee`)).catch(handle);
+            () => state.selected && api('/api/warranty/spin', {
+                method: 'POST',
+                mutate: true,
+                body: {productId: state.selected.id}
+            }).then(r => {
+                const prize = typeof r.prize === 'object'
+                    ? (r.prize?.name ?? r.prize?.label ?? JSON.stringify(r.prize))
+                    : r.prize;
+
+                toast(
+                    `Warranty: ${prize}`,
+                    r.roast?.text || `${money(r.mockFee, r.currency || 'HUF')} mock fee`
+                );
+            }).catch(handle);
 
         $('attentionBtn').onclick =
                 () => state.selected && api(`/api/products/${encodeURIComponent(state.selected.id)}/attention`, {method: 'POST', mutate: true
