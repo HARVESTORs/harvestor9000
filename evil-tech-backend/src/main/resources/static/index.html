@@ -3,25 +3,25 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <meta name="theme-color" content="#0b0b0f"/>
+    <meta name="theme-color" content="#f8fafc"/>
     <title>EvilTech — Technology, but monetized harder</title>
     <style>
         :root {
-            color-scheme: dark;
-            --bg: #08090c;
-            --bg2: #101218;
-            --panel: #13161d;
-            --panel2: #191d26;
-            --soft: #202632;
-            --text: #f6f7fb;
-            --muted: #9ca5b5;
-            --line: #2b3240;
-            --accent: #a7ff5a;
-            --accent2: #74dcff;
-            --danger: #ff6f7d;
-            --warn: #ffd166;
-            --ok: #73e2a7;
-            --shadow: 0 24px 80px rgba(0, 0, 0, .35);
+            color-scheme: light;
+            --bg: #f8fafc;
+            --bg2: #f1f5f9;
+            --panel: #ffffff;
+            --panel2: #f8fafc;
+            --soft: #e2e8f0;
+            --text: #0f172a;
+            --muted: #475569;
+            --line: #e2e8f0;
+            --accent: #76c936;
+            --accent2: #0284c7;
+            --danger: #e11d48;
+            --warn: #d97706;
+            --ok: #059669;
+            --shadow: 0 24px 80px rgba(15, 23, 42, .12);
             --radius: 22px;
         }
 
@@ -36,8 +36,8 @@
         body {
             margin: 0;
             font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            background: radial-gradient(circle at 16% -10%, rgba(116, 220, 255, .13), transparent 32rem),
-            radial-gradient(circle at 90% 5%, rgba(167, 255, 90, .1), transparent 28rem), var(--bg);
+            background: radial-gradient(circle at 16% -10%, rgba(148, 163, 184, .12), transparent 32rem),
+            radial-gradient(circle at 90% 5%, rgba(132, 204, 22, .08), transparent 28rem), var(--bg);
             color: var(--text)
         }
 
@@ -65,9 +65,9 @@
         }
 
         .sim-banner {
-            background: #11151d;
-            border-bottom: 1px solid #222936;
-            color: #b6bfce;
+            background: #f1f5f9;
+            border-bottom: 1px solid #e2e8f0;
+            color: #475569;
             font-size: 12px;
             text-align: center;
             padding: 8px 14px
@@ -81,9 +81,9 @@
             position: sticky;
             top: 0;
             z-index: 30;
-            background: rgba(8, 9, 12, .83);
+            background: rgba(248, 250, 252, .88);
             backdrop-filter: blur(18px);
-            border-bottom: 1px solid rgba(255, 255, 255, .06)
+            border-bottom: 1px solid rgba(226, 232, 240, .9)
         }
 
         .nav-inner {
@@ -126,7 +126,7 @@
 
         .icon-btn:hover, .ghost:hover, .captcha-verify:hover {
             transform: translateY(-1px);
-            border-color: #4b566c
+            border-color: #94a3b8
         }
 
         .primary {
@@ -142,9 +142,9 @@
         }
 
         .danger-btn {
-            border-color: #6c3037;
-            color: #ffbac1;
-            background: #231216
+            border-color: #fecdd3;
+            color: #be123c;
+            background: #fff1f2
         }
 
         .cart-btn {
@@ -181,7 +181,7 @@
             gap: 8px;
             align-items: center;
             border: 1px solid var(--line);
-            background: rgba(255, 255, 255, .03);
+            background: rgba(255, 255, 255, .78);
             color: var(--muted);
             padding: 7px 10px;
             border-radius: 999px;
@@ -212,7 +212,7 @@
 
         .hero-note {
             margin-top: 18px;
-            color: #7f8999;
+            color: #64748b;
             font-size: 12px
         }
 
@@ -222,8 +222,8 @@
             padding: 24px;
             position: relative;
             overflow: hidden;
-            border: 1px solid #28313e;
-            background: linear-gradient(145deg, #171c25, #0d0f14 58%, #151b16);
+            border: 1px solid #e2e8f0;
+            background: linear-gradient(145deg, #ffffff, #f1f5f9 58%, #f7fee7);
             box-shadow: var(--shadow)
         }
 
@@ -264,18 +264,18 @@
         .chip {
             display: inline-flex;
             align-items: center;
-            border: 1px solid #303a48;
-            background: #151a22;
+            border: 1px solid #e2e8f0;
+            background: #f1f5f9;
             padding: 6px 9px;
             border-radius: 999px;
-            color: #b5c0d2;
+            color: #475569;
             font-size: 11px
         }
 
         .chip.hot {
-            color: #e8ffcf;
-            border-color: #47642d;
-            background: #182313
+            color: #365314;
+            border-color: #d9f99d;
+            background: #f7fee7
         }
 
         .hero-device {
@@ -365,16 +365,16 @@
 
         .filter {
             border: 1px solid var(--line);
-            background: #10131a;
-            color: #aeb7c7;
+            background: #ffffff;
+            color: #475569;
             border-radius: 999px;
             padding: 8px 12px
         }
 
         .filter.active {
-            background: #e8edf4;
-            color: #101217;
-            border-color: #e8edf4
+            background: #f1f5f9;
+            color: #0f172a;
+            border-color: #e2e8f0
         }
 
         .products {
@@ -386,7 +386,7 @@
         .product-card {
             min-height: 390px;
             border: 1px solid var(--line);
-            background: linear-gradient(180deg, #141820, #101218);
+            background: linear-gradient(180deg, #ffffff, #f8fafc);
             border-radius: 24px;
             padding: 18px;
             position: relative;
@@ -398,8 +398,8 @@
 
         .product-card:hover {
             transform: translateY(-4px);
-            border-color: #465166;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, .28)
+            border-color: #94a3b8;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, .10)
         }
 
         .product-card.disabled {
@@ -416,23 +416,23 @@
 
         .tag {
             font-size: 11px;
-            color: #bdc7d7;
-            background: #1d2330;
-            border: 1px solid #30394a;
+            color: #475569;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
             border-radius: 999px;
             padding: 5px 8px
         }
 
         .tag.green {
-            color: #dfffca;
-            border-color: #3b5829;
-            background: #162012
+            color: #365314;
+            border-color: #d9f99d;
+            background: #f7fee7
         }
 
         .tag.red {
-            color: #ffbcc4;
-            border-color: #5e3037;
-            background: #211317
+            color: #be123c;
+            border-color: #fecdd3;
+            background: #fff1f2
         }
 
         .art {
@@ -449,9 +449,9 @@
             border-radius: 38px;
             display: grid;
             place-items: center;
-            background: linear-gradient(145deg, #2a3240, #0e1117);
-            border: 1px solid #3a4557;
-            box-shadow: inset 0 0 35px rgba(116, 220, 255, .06), 0 25px 45px rgba(0, 0, 0, .3);
+            background: linear-gradient(145deg, #e2e8f0, #f8fafc);
+            border: 1px solid #cbd5e1;
+            box-shadow: inset 0 0 35px rgba(148, 163, 184, .10), 0 25px 45px rgba(15, 23, 42, .10);
             font-size: 54px;
             font-weight: 900;
             transform: rotate(-7deg)
@@ -481,7 +481,7 @@
 
         .marketing-price {
             text-decoration: line-through;
-            color: #6f7785;
+            color: #64748b;
             font-size: 12px;
             margin-left: 6px
         }
@@ -499,7 +499,7 @@
         .compare-strip {
             margin-top: 20px;
             border: 1px solid var(--line);
-            background: #0f1217;
+            background: #ffffff;
             border-radius: 22px;
             padding: 18px;
             display: grid;
@@ -529,8 +529,8 @@
         .newsletter {
             margin: 40px 0 70px;
             border-radius: 28px;
-            border: 1px solid #354029;
-            background: linear-gradient(135deg, #121912, #101216 60%);
+            border: 1px solid #d9f99d;
+            background: linear-gradient(135deg, #f7fee7, #ffffff 60%);
             padding: 28px;
             display: flex;
             justify-content: space-between;
@@ -555,7 +555,7 @@
         .drawer-backdrop, .modal-backdrop, .captcha-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, .58);
+            background: rgba(15, 23, 42, .38);
             backdrop-filter: blur(4px);
             z-index: 60;
             opacity: 0;
@@ -581,14 +581,14 @@
             right: 0;
             bottom: 0;
             width: min(470px, 100%);
-            background: #0e1117;
+            background: #ffffff;
             border-left: 1px solid var(--line);
             z-index: 70;
             transform: translateX(100%);
             transition: .25s ease;
             display: flex;
             flex-direction: column;
-            box-shadow: -25px 0 70px rgba(0, 0, 0, .4)
+            box-shadow: -25px 0 70px rgba(15, 23, 42, .16)
         }
 
         .drawer.open {
@@ -616,7 +616,7 @@
         .drawer-foot {
             padding: 18px 22px;
             border-top: 1px solid var(--line);
-            background: #0b0d12
+            background: #f1f5f9
         }
 
         .captcha {
@@ -628,14 +628,14 @@
             bottom: 0;
             left: 0;
             width: 444px;
-            background: #0e1117;
+            background: #ffffff;
             border: 1px solid var(--line);
             z-index: 70;
             transform: scale(0%);
             transition: .25s ease;
             display: flex;
             flex-direction: column;
-            box-shadow: -25px 0 70px rgba(0, 0, 0, .4)
+            box-shadow: -25px 0 70px rgba(15, 23, 42, .16)
         }
 
         .captcha.open {
@@ -671,7 +671,7 @@
         .captcha-foot {
             padding: 18px 22px;
             border-top: 1px solid var(--line);
-            background: #0b0d12
+            background: #f1f5f9
         }
 
         .captcha-grid {
@@ -758,7 +758,7 @@
             margin-top: 7px;
             background: none;
             border: 0;
-            color: #ff8b97;
+            color: #e11d48;
             padding: 0
         }
 
@@ -790,7 +790,7 @@
             width: min(760px, calc(100% - 28px));
             max-height: 88vh;
             overflow: auto;
-            background: #101319;
+            background: #ffffff;
             border: 1px solid var(--line);
             border-radius: 26px;
             z-index: 80;
@@ -825,8 +825,8 @@
 
         .close {
             border: 0;
-            background: #1b2029;
-            color: #d8deea;
+            background: #f1f5f9;
+            color: #334155;
             border-radius: 12px;
             width: 38px;
             height: 38px;
@@ -842,10 +842,10 @@
         .big-art {
             min-height: 310px;
             border-radius: 22px;
-            background: linear-gradient(145deg, #1b222c, #0d1015);
+            background: linear-gradient(145deg, #f1f5f9, #ffffff);
             display: grid;
             place-items: center;
-            border: 1px solid #2f3947
+            border: 1px solid #e2e8f0
         }
 
         .big-art .art-orb {
@@ -876,10 +876,10 @@
             display: flex;
             gap: 10px;
             align-items: center;
-            background: #171b23;
+            background: #f1f5f9;
             padding: 10px;
             border-radius: 12px;
-            color: #dbe2ed
+            color: #334155
         }
 
         .dot {
@@ -909,7 +909,7 @@
         .field input, .field select, .field textarea {
             width: 100%;
             border: 1px solid var(--line);
-            background: #171b23;
+            background: #ffffff;
             color: var(--text);
             border-radius: 12px;
             padding: 11px 12px
@@ -943,15 +943,15 @@
         }
 
         .quote-box {
-            border: 1px solid #39442d;
-            background: #151c13;
+            border: 1px solid #d9f99d;
+            background: #f7fee7;
             border-radius: 16px;
             padding: 14px;
             margin-top: 14px
         }
 
         .quote-box strong {
-            color: #dcffc4
+            color: #365314
         }
 
         .lab-grid {
@@ -962,7 +962,7 @@
 
         .lab-card {
             border: 1px solid var(--line);
-            background: #141820;
+            background: #ffffff;
             border-radius: 18px;
             padding: 16px
         }
@@ -978,13 +978,13 @@
         }
 
         .lab-card pre {
-            background: #090b0f;
-            border: 1px solid #242b37;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
             border-radius: 12px;
             padding: 12px;
             max-height: 220px;
             overflow: auto;
-            color: #b8c4d6;
+            color: #334155;
             font: 12px/1.45 ui-monospace, monospace;
             white-space: pre-wrap
         }
@@ -1002,7 +1002,7 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #666
+            background: #64748b
         }
 
         .status-dot.ok:before {
@@ -1025,7 +1025,7 @@
 
         .toast {
             border: 1px solid var(--line);
-            background: #151922;
+            background: #ffffff;
             border-radius: 16px;
             padding: 14px 16px;
             box-shadow: var(--shadow);
@@ -1039,7 +1039,7 @@
 
         .toast p {
             margin: 0;
-            color: #b3bdcc;
+            color: #475569;
             line-height: 1.4
         }
 
@@ -1059,7 +1059,7 @@
         .footer {
             border-top: 1px solid var(--line);
             padding: 30px 0 50px;
-            color: #7f8998;
+            color: #64748b;
             font-size: 12px
         }
 
