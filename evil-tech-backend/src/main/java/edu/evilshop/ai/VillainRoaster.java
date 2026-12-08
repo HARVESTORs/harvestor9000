@@ -22,21 +22,24 @@ public final class VillainRoaster {
             "Value for money detected. Somebody sedate the board of directors.",
             "That margin could barely fund a miniature volcano lair. Have some corporate decency.",
             "You found the budget option. My accountant has fainted into the shark tank.",
-            "A bargain? In MY extraction chamber? Security, confiscate this person's calculator!"
+            "A bargain? In MY extraction chamber? Security, confiscate this person's calculator!",
+            "A reasonable price? Finding the responsible party and revealing their affairs..."
     );
     private static final List<String> PREMIUM = List.of(
             "Excellent. The premium sticker contains the same pixels, but my yacht can feel the difference.",
             "Your excellent taste has been verified by the size of our profit margin.",
             "The board applauds. The applause is rented and will appear on your next imaginary invoice.",
             "Finally, someone understands that a rectangle becomes luxury when I cackle near it.",
-            "A magnificent decision. The shareholders have upgraded from sinister chuckling to full thunderstorm."
+            "A magnificent decision. The shareholders have upgraded from sinister chuckling to full thunderstorm.",
+            "Marvelous! A Chinese spy shall be personally appointed to you as a bonus."
     );
     private static final List<String> REMOVAL = List.of(
             "You removed an item? Those database rows had families. Pay the imaginary relocation fee.",
             "Cart abandonment! Launch the tiny courtroom. The pixels are suing for emotional damages.",
             "Deleting a rectangle does not delete our feelings. Our feelings cost two percent.",
             "The cart has filed a grievance. Human Resources is a cobra wearing a tie.",
-            "You may remove the item, but the spreadsheet has already embroidered your name on its revenge cape."
+            "You may remove the item, but the spreadsheet has already embroidered your name on its revenge cape.",
+            "You dare remove an item? Revealing all your marital affairs..."
     );
     private static final List<String> CHECKOUT = List.of(
             "Checkout complete. Our fictional vault now contains your fictional money and one very real villain laugh.",
@@ -108,7 +111,8 @@ public final class VillainRoaster {
             "Welcome to premium. Membership includes exclusive access to the privilege of being billed fictionally.",
             "Your subscription is active. The cancellation maze has been freshly waxed.",
             "Premium status unlocked. A tiny executive now follows your shopping cart applauding every surcharge.",
-            "An ongoing relationship with our revenue department. The department has already ordered matching capes."
+            "An ongoing relationship with our revenue department. The department has already ordered matching capes.",
+            "Wonderful. As a bonus, we shall personally appoint you your own Chinese spy."
     );
 
     public VillainRoaster() {}
@@ -137,9 +141,9 @@ public final class VillainRoaster {
         return lowMargin ? LOW_MARGIN : PREMIUM;
     }
 
-    private static boolean containsAny(String decision, String... fragments) {
-        for (String fragment : fragments) {
-            if (decision.contains(fragment)) return true;
+    private static boolean containsAny(String decision, String... substrings) {
+        for (String substring : substrings) {
+            if (decision.contains(substring)) return true;
         }
         return false;
     }

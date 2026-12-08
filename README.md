@@ -122,6 +122,6 @@ Tests cover pricing composition, rounding, loan amortization, every warranty rol
 
 Demo limits: 1,000 shopper sessions, 1,000 replayable operations per shopper, 500 ledger entries, 10 units per SKU, 20 retained quotes, last 300 events, 30 days total clock advancement, 32 KiB request bodies. These bounds keep the local classroom exercise manageable. This is a single-instance teaching backend, not a production commerce platform.
 
-Environment: `PORT` (8080), `BIND_ADDRESS` (127.0.0.1), `DB_URL` (the file-backed H2 JDBC URL). No secrets or API keys are needed. For a container, the included Dockerfile builds the application; publish only to loopback for a local demo, for example `-p 127.0.0.1:8080:8080`. Container execution is optional.
+Environment: `PORT` (8080), `BIND_ADDRESS` (127.0.0.1), `DB_URL` (the file-backed H2 JDBC URL). No secrets or API keys are needed. For a container, the included Dockerfile builds the application; publish only to loopback for a local demo, for example `-p 127.0.0.1:8080:8080`. Container execution is optional. a
 
-Framework compatibility reference: [Spring Boot 3.5 system requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html).
+Framework compatibility reference: [Spring Boot 3.5 system requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html)
