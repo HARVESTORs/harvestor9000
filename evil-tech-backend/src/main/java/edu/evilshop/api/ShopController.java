@@ -3,6 +3,7 @@ package edu.evilshop.api;
 import edu.evilshop.api.ApiModels.*;
 import edu.evilshop.store.SessionStore;
 import edu.evilshop.store.ShopService;
+import org.springframework.web.servlet.ModelAndView;
 import jakarta.validation.Valid;
 
 import java.util.*;
@@ -21,8 +22,11 @@ public class ShopController {
         this.shop = shop;
         this.sessions = sessions;
     }
-
-    @GetMapping({"/", "/api/health"})
+    @GetMapping("/")
+    public ModelAndView showHomepage() {
+        return new ModelAndView("forward:/index.html");
+    }
+    @GetMapping({ "/api/health"})
     public Object health() {
         return map("status", "UP", "name", "EvilTech — Department of Margin Extraction", "mode",
                 "UNIVERSITY_SIMULATION", "currency", "HUF", "ai", "LOCAL_VILLAIN", "payments", "MOCK_ONLY",
