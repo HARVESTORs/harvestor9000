@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const {solveLocalStages} = require('./local-captcha-fixture.cjs');
 
 const base = process.argv[2] || 'http://127.0.0.1:8080';
 
@@ -18,7 +19,7 @@ async function main() {
             }
         });
 
-        // choose the gorilla asset for the deterministic offline puzzle fixture
+        // use a deterministic randomized deck in the browser fixture
         await page.addInitScript(() => { Math.random = () => 0; });
         await page.goto(base + '/index.html');
         await page.locator('[data-add="phone-emperor"]').waitFor();
@@ -39,19 +40,34 @@ async function main() {
         assert.equal(await page.locator('#cartCount').textContent(), '1');
 
         await page.locator('[data-remove-captcha]').click();
-        await page.locator('.captcha-tile').first().click();
-        await page.locator('#captcha-verify-button').click();
-        assert.match(await page.locator('#captcha-status').textContent(), /Incorrect/);
+        const buyKeys = [];
+        await page.route('**/api/cart/items', async route => {
+            if (route.request().method() !== 'POST') {
+                return route.continue();
+            }
+            buyKeys.push(route.request().headers()['idempotency-key']);
+            const response = await route.fetch();
+            if (buyKeys.length === 1) {
+                // the server applied the addition, but the client did not receive confirmation
+                return route.fulfill({status: 503, json: {message: 'Fixture interrupted response'}});
+            }
+            return route.fulfill({response});
+        });
+        await page.locator('#captcha-buy-more-button').click();
+        await page.waitForFunction(() => document.getElementById('captcha-status').textContent.includes('Fixture interrupted'));
+        await page.locator('#captcha-buy-more-button').click();
+        await page.waitForFunction(() => document.getElementById('cartCount').textContent === '2');
+        assert.equal(buyKeys.length, 2);
+        assert.equal(buyKeys[0], buyKeys[1]);
+        await page.unroute('**/api/cart/items');
+        await page.locator('#cartDrawer.open').waitFor();
         assert.equal(deletes.length, 0);
-        await page.locator('.captcha-tile').first().click();
-        await page.locator('#captcha-verify-button').click();
-        await page.locator('#captcha-stage img[alt="Gorilla"]').click();
-        await page.locator('#captcha-verify-button').click();
-        await page.locator('#captcha-stage input').fill('1999');
-        await page.locator('#captcha-verify-button').click();
-        assert.match(await page.locator('#captcha-status').textContent(), /Incorrect/);
-        await page.locator('#captcha-stage input').fill('2001');
-        await page.locator('#captcha-verify-button').click();
+        const beforeRemoval = await page.request.get(base + '/api/ledger', {headers: {Authorization: 'Bearer ' + token}});
+        assert.equal((await beforeRemoval.json()).entries.length, 0);
+
+        await page.locator('[data-remove-captcha]').click();
+        await solveLocalStages(page, true);
+        assert.equal(deletes.length, 0);
         await page.getByRole('button', {name: 'Confirm removal'}).click();
         await page.waitForFunction(() => document.getElementById('cartCount').textContent === '0');
         await page.locator('#cartDrawer.open').waitFor();

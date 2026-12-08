@@ -726,10 +726,37 @@
             min-height: 1.4em;
         }
 
+        .captcha-history-scene {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .captcha-plane {
+            position: absolute;
+            width: 10%;
+            top: 28%;
+            left: -12%;
+            opacity: 0;
+        }
+
+        .captcha-plane.flight {
+            animation: captcha-flight 1.2s linear forwards;
+        }
+
+        @keyframes captcha-flight {
+            0% { left: -12%; opacity: 1; }
+            88% { left: 32%; opacity: 1; }
+            100% { left: 34%; opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .captcha-plane.flight { animation: none; }
+        }
+
         .captcha-history-image {
             display: block;
             width: 100%;
-            margin-bottom: 12px;
         }
 
         #captcha-stage input {
@@ -1286,9 +1313,10 @@
         <p id="captcha-prompt"></p>
         <div id="captcha-stage"></div>
         <p id="captcha-status" role="status" aria-live="polite"></p>
-        <p>University demo only. Removing an item incurs a simulated 2% fee. No real money is charged.</p>
+        <p>University demo only. Removing an item incurs a simulated 2% fee. No real money is charged. <a href="captcha/credits.html" target="_blank" rel="noopener">Image credits</a></p>
     </div>
     <div class="captcha-foot">
+        <button class="ghost" id="captcha-buy-more-button" type="button">I changed my mind, I’d like to buy more of this (+1)</button>
         <button class="ghost" id="captcha-cancel-button" type="button">Cancel</button>
         <button class="ghost" id="captcha-skip-button" type="button">Skip demo &amp; remove</button>
         <button class="captcha-verify" id="captcha-verify-button" type="button">Verify</button>
@@ -1417,6 +1445,7 @@
 
 
 <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+<script src="captcha-data.js" defer></script>
 <script src="captcha.js" defer></script>
 <script src="storefront.js" defer></script>
 </body>

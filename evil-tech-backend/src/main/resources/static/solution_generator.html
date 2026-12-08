@@ -22,23 +22,29 @@
 </head>
 <body>
     <h1>CAPTCHA solution editor</h1>
-    <p>Select the tiles that belong to the answer. Indices start at 0 in the top-left and go row by row. Paste the array into <code>captcha.js</code>.</p>
+    <p>Select the tiles that belong to the answer. Indices start at 0 in the top-left and go row by row. Paste the array into <code>captcha-data.js</code>.</p>
     <label>Image
         <select id="image">
-            <option>gorilla.jpeg</option>
-            <option>beans.jpg</option>
-            <option>snipin.jpg</option>
-            <option>traffic_terror.jpg</option>
+
         </select>
     </label>
     <div class="grid" id="grid" role="group" aria-label="Solution tiles"></div>
     <button id="clear" type="button">Clear</button>
     <output id="solution">[]</output>
+    <script src="captcha-data.js"></script>
     <script>
         const grid = document.getElementById('grid');
         const image = document.getElementById('image');
         const solution = document.getElementById('solution');
         const selected = new Set();
+        const {originals, galleries, snow} = CaptchaData;
+        const photos = [...originals, ...galleries.flatMap(category => [...category.yes, ...category.no]), ...snow];
+        for (const photo of photos) {
+            const option = document.createElement('option');
+            option.value = photo.file;
+            option.textContent = photo.file;
+            image.append(option);
+        }
 
         function update() {
             solution.textContent = JSON.stringify([...selected].sort((a, b) => a - b));

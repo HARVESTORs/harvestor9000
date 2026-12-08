@@ -111,7 +111,9 @@ Cart entries lock device, score and refresh pricing when first added. Later quan
 
 Checkout first creates a quote containing **every** fee and the payment schedule. A quote locks the displayed price for 60 seconds. Cart or premium membership changes invalidate it. Checkout uses only the stored quote; clients cannot submit prices. `includePremium:false` avoids a new membership and does not cancel an existing one. Financing records the **total obligation**, not a debit today, and does not schedule real or mock monthly charges.
 
-The cart-removal dialog runs three local classroom puzzles (traffic-light grid, Harambe gorilla selection, and a non-graphic September 11 history question). The image masks are not security controls. Cancel leaves the cart unchanged; confirming submits one removal with an idempotency key and records the existing mock restocking fee. **Skip demo & remove** is an explicit accessibility/offline escape hatch.
+The cart-removal dialog runs **15 local classroom puzzles**: three shuffled rounds of traffic-light, school-bus, car and snowy fictional-observer checks, then a final traffic-light grid, Harambe gorilla selection and non-graphic September 11 history question. Correctly answering the last question plays a brief stylized illustration (skipped for reduced-motion preferences). Photo galleries rotate through 24 new licensed photographs; borderline vehicles have explicit demo classification rules. [Image credits](evil-tech-backend/src/main/resources/static/captcha/credits.html).
+
+The image masks are public and are not security controls. Cancel leaves the cart unchanged; **I changed my mind, I'd like to buy more of this (+1)** explicitly adds one unit of the same product to the simulated cart without placing an order. Confirming removal submits one removal with an idempotency key and records the existing mock restocking fee. **Skip demo & remove** stays available as an explicit accessibility/offline escape hatch.
 
 ### Optional real CAPTCHA chain
 
@@ -162,7 +164,7 @@ All six: `SHOP_CAPTCHA_PROVIDERS=RECAPTCHA,HCAPTCHA,TURNSTILE,FRIENDLY,GEETEST,Y
 
 The chain API is `GET /api/captcha/providers`, `POST /api/captcha/start/{lineId}`, and `POST /api/captcha/{id}/verify`, `/complete`, or `/cancel`. The server binds a run to the shopper session and cart line, verifies the current provider immediately, and expires runs after 30 minutes. The completion endpoint uses the run ID as the removal idempotency key. Reloading the server clears in-memory runs. The direct removal endpoint remains available for the API demo and accessibility escape hatch. This is deliberately not a mechanism that forces customers to pass CAPTCHA to exercise their rights.
 
-Edit image tile masks with `/solution_generator.html` (6×6, row-major, zero-based indices), then update `captcha.js`. The gorilla image is illustrative; it is not identified as an authenticated photograph of Harambe.
+Edit image tile masks with `/solution_generator.html` (6×6, row-major, zero-based indices), then update `captcha-data.js`. The gorilla image is illustrative; it is not identified as an authenticated photograph of Harambe.
 
 The warranty endpoint is a standalone fictional spin for a catalog SKU; it does not issue a real warranty contract. The 500-word gate checks text only and stores no raw transcript. Direct cancellation is independent of operation limits.
 

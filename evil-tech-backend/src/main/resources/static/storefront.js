@@ -331,6 +331,7 @@
         $('captcha-status').textContent = '';
         $('captcha-verify-button').textContent = buttonText;
         $('captcha-stage').replaceChildren();
+        delete $('captcha-stage').dataset.captchaKind;
         $('captcha-verify-button').disabled = false;
     }
 
@@ -339,6 +340,7 @@
         $('captcha-verify-button').disabled = busy || removal.phase === 'widget';
         $('captcha-cancel-button').disabled = busy;
         $('captcha-skip-button').disabled = busy;
+        $('captcha-buy-more-button').disabled = busy;
     }
 
     function cleanupWidget(removal) {
@@ -356,17 +358,23 @@
         $('captcha-stage').replaceChildren();
     }
 
+    function showLocalChallenge(removal) {
+        const challenge = removal.deck[removal.localIndex];
+        $('captcha-progress').textContent = 'Local challenge ' + (removal.localIndex + 1) + ' / ' + removal.deck.length;
+        setCaptchaStage(removal, 'local', challenge.title, challenge.prompt, 'Verify');
+        $('captcha-stage').dataset.captchaKind = challenge.kind;
+        removal.check = challenge.render($('captcha-stage'));
+    }
+
     function openCaptcha(lineId) {
-        const removal = {lineId, key: key(), pending: false, widgetGeneration: 0, cleanup: null};
+        const removal = {lineId, key: key(), pending: false, widgetGeneration: 0, cleanup: null,
+            deck: CaptchaDemo.localDeck(), localIndex: 0, historyAnimated: false};
         state.removal = removal;
         closeDrawer();
         $('captchaBackdrop').classList.add('open');
         $('captcha').classList.add('open');
         document.body.classList.add('scroll-disabled');
-        $('captcha-progress').textContent = 'Local challenge 1 / 3';
-        setCaptchaStage(removal, 'image', 'Traffic lights?',
-            'Select all tiles containing traffic signal lamps or their hoods. If there are none, select nothing.', 'Verify');
-        removal.check = CaptchaDemo.imagePuzzle($('captcha-stage'));
+        showLocalChallenge(removal);
         $('captcha-cancel-button').focus();
     }
 
@@ -480,44 +488,40 @@
             return;
         }
         switch (removal.phase) {
-            case 'image':
-            case 'harambe':
-            case 'history':
+            case 'local':
                 if (!removal.check()) {
                     $('captcha-status').textContent = 'Incorrect selection. Try again.';
                     return;
                 }
-                if (removal.phase === 'image') {
-                    $('captcha-progress').textContent = 'Local challenge 2 / 3';
-                    setCaptchaStage(removal, 'harambe', 'Harambe memorial check',
-                        'Select the gorilla (Harambe’s species). The photo is illustrative.', 'Verify');
-                    removal.check = CaptchaDemo.harambePuzzle($('captcha-stage'));
-                } else if (removal.phase === 'harambe') {
-                    $('captcha-progress').textContent = 'Local challenge 3 / 3';
-                    setCaptchaStage(removal, 'history', '9/11 history check',
-                        'Enter the year of the September 11 attacks.', 'Verify');
-                    removal.check = CaptchaDemo.historyPuzzle($('captcha-stage'));
-                } else {
-                    setCaptchaBusy(removal, true);
-                    try {
-                        const providers = await api('/api/captcha/providers', {auth: false});
-                        $('captcha-progress').textContent = 'Local challenges verified';
-                        if (providers.length === 0) {
-                            setCaptchaStage(removal, 'complete-local', 'Verification complete',
-                                'Online verification disabled. Start the server with SHOP_CAPTCHA_TEST_MODE=true to try vendor widgets. Confirm the simulated removal.', 'Confirm removal');
-                        } else {
-                            setCaptchaStage(removal, 'consent', 'Optional online verification',
-                                'Continue to load third-party scripts from ' + providers.join(', ') +
-                                '. They may collect browser and network information. ' +
-                                (providers.some(name => name.endsWith('(test mode)'))
-                                    ? 'Test keys demonstrate widget interaction, not bot protection. ' : '') +
-                                'Use Skip demo & remove to stay offline.', 'Start online challenges');
-                        }
-                    } catch (e) {
-                        $('captcha-status').textContent = e.message;
-                    } finally {
-                        setCaptchaBusy(removal, false);
+                if (removal.localIndex + 1 < removal.deck.length) {
+                    removal.localIndex++;
+                    showLocalChallenge(removal);
+                    break;
+                }
+                setCaptchaBusy(removal, true);
+                try {
+                    if (!removal.historyAnimated) {
+                        removal.historyAnimated = true;
+                        $('captcha-status').textContent = 'Answer recorded.';
+                        await CaptchaDemo.playHistoryAnimation($('captcha-stage'));
                     }
+                    const providers = await api('/api/captcha/providers', {auth: false});
+                    $('captcha-progress').textContent = 'Local challenges verified';
+                    if (providers.length === 0) {
+                        setCaptchaStage(removal, 'complete-local', 'Verification complete',
+                            'Online verification disabled. Start the server with SHOP_CAPTCHA_TEST_MODE=true to try vendor widgets. Confirm the simulated removal.', 'Confirm removal');
+                    } else {
+                        setCaptchaStage(removal, 'consent', 'Optional online verification',
+                            'Continue to load third-party scripts from ' + providers.join(', ') +
+                            '. They may collect browser and network information. ' +
+                            (providers.some(name => name.endsWith('(test mode)'))
+                                ? 'Test keys demonstrate widget interaction, not bot protection. ' : '') +
+                            'Use Skip demo & remove to stay offline.', 'Start online challenges');
+                    }
+                } catch (e) {
+                    $('captcha-status').textContent = e.message;
+                } finally {
+                    setCaptchaBusy(removal, false);
                 }
                 break;
             case 'consent':
@@ -559,10 +563,11 @@
         log('Frontend error', e?.message || String(e))
     }
 
-    async function addProduct(id) {
+    async function addProduct(id, operationKey) {
         const result = await api('/api/cart/items', {
             method: 'POST',
             mutate: true,
+            operationKey,
             body: {productId: id, quantity: 1}
         });
 
@@ -709,6 +714,28 @@
 
     $('captcha-verify-button').onclick = () => verifyRemoval().catch(handle);
     $('captcha-cancel-button').onclick = closeCaptcha;
+    $('captcha-buy-more-button').onclick = async () => {
+        const removal = state.removal;
+        if (!removal || removal.pending) {
+            return;
+        }
+        const line = state.cart?.items?.find(item => item.lineId === removal.lineId);
+        if (!line?.product?.id) {
+            $('captcha-status').textContent = 'This cart item is no longer available.';
+            return;
+        }
+        // the explicit +1 action adds to the simulated cart; no order is placed
+        setCaptchaBusy(removal, true);
+        try {
+            removal.buyKey = removal.buyKey || key();
+            await addProduct(line.product.id, removal.buyKey);
+            setCaptchaBusy(removal, false);
+            closeCaptcha();
+        } catch (e) {
+            $('captcha-status').textContent = e.message;
+            setCaptchaBusy(removal, false);
+        }
+    };
     $('captcha-skip-button').onclick = () => {
         if (state.removal) {
             removeItem(state.removal, false).catch(handle);

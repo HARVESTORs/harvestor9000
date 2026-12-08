@@ -1,5 +1,6 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const {solveLocalStages} = require('./local-captcha-fixture.cjs');
 
 const base = process.argv[2] || 'http://127.0.0.1:8080';
 const providers = ['RECAPTCHA', 'HCAPTCHA', 'TURNSTILE', 'FRIENDLY', 'GEETEST', 'YANDEX'];
@@ -133,11 +134,7 @@ async function main() {
 
         async function localStages() {
             await page.locator('[data-remove-captcha]').click();
-            await page.getByRole('button', {name: 'Verify', exact: true}).click();
-            await page.locator('#captcha-stage img[alt="Gorilla"]').click();
-            await page.getByRole('button', {name: 'Verify', exact: true}).click();
-            await page.locator('#captcha-stage input').fill('2001');
-            await page.getByRole('button', {name: 'Verify', exact: true}).click();
+            await solveLocalStages(page);
             await page.getByRole('button', {name: 'Start online challenges'}).waitFor();
         }
 

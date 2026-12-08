@@ -1,21 +1,24 @@
 (() => {
-    const images = [
-        {file: 'gorilla.jpeg', label: 'Gorilla', solution: []},
-        {file: 'beans.jpg', label: 'Beans', solution: []},
-        {file: 'snipin.jpg', label: 'Snowy mountains', solution: []},
-        {file: 'traffic_terror.jpg', label: 'Traffic signal sculpture',
-            solution: [1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 24, 25]}
-    ];
+    const {originals, galleries, snow} = CaptchaData;
     const imagePath = file => 'captcha/images/' + file;
 
-    function imagePuzzle(container) {
-        const image = images[Math.floor(Math.random() * images.length)];
+    function shuffled(items) {
+        const result = [...items];
+        for (let i = result.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+    }
+
+    function imagePuzzle(container, image, prompt) {
         const selected = new Set();
         const grid = document.createElement('div');
         grid.className = 'captcha-tile-grid';
+        grid.dataset.captchaFile = image.file;
         grid.style.backgroundImage = 'url("' + imagePath(image.file) + '")';
         grid.setAttribute('role', 'group');
-        grid.setAttribute('aria-label', 'Select tiles showing traffic light lamps or hoods');
+        grid.setAttribute('aria-label', prompt);
         for (let i = 0; i < 36; i++) {
             const button = document.createElement('button');
             button.type = 'button';
@@ -36,35 +39,51 @@
         return () => selected.size === image.solution.length && image.solution.every(i => selected.has(i));
     }
 
-    function harambePuzzle(container) {
-        let selected = '';
+    function photoPuzzle(container, images, answers, single) {
+        const selected = new Set();
         const grid = document.createElement('div');
         grid.className = 'captcha-photos';
-        for (const image of images) {
+        for (const image of shuffled(images)) {
             const button = document.createElement('button');
             const photo = document.createElement('img');
             button.type = 'button';
+            button.dataset.captchaFile = image.file;
             button.setAttribute('aria-pressed', 'false');
             photo.src = imagePath(image.file);
             photo.alt = image.label;
             button.append(photo);
             button.onclick = () => {
-                selected = image.file;
+                const wasSelected = selected.has(image.file);
+                if (single) {
+                    selected.clear();
+                }
+                if (wasSelected) {
+                    selected.delete(image.file);
+                } else {
+                    selected.add(image.file);
+                }
                 for (const other of grid.children) {
-                    other.setAttribute('aria-pressed', String(other === button));
+                    other.setAttribute('aria-pressed', String(selected.has(other.dataset.captchaFile)));
                 }
             };
             grid.append(button);
         }
         container.replaceChildren(grid);
-        return () => selected === 'gorilla.jpeg';
+        return () => selected.size === answers.length && answers.every(file => selected.has(file));
     }
 
     function historyPuzzle(container) {
+        const scene = document.createElement('div');
+        scene.className = 'captcha-history-scene';
         const photo = document.createElement('img');
         photo.src = imagePath('september-11.svg');
         photo.alt = 'Illustration of the Twin Towers in remembrance of September 11';
         photo.className = 'captcha-history-image';
+        const plane = document.createElement('img');
+        plane.src = imagePath('plane.svg');
+        plane.alt = '';
+        plane.className = 'captcha-plane';
+        scene.append(photo, plane);
         const label = document.createElement('label');
         label.textContent = 'Year of the September 11 attacks ';
         const input = document.createElement('input');
@@ -74,8 +93,60 @@
         input.autocomplete = 'off';
         input.placeholder = 'YYYY';
         label.append(input);
-        container.replaceChildren(photo, label);
+        container.replaceChildren(scene, label);
         return () => input.value.trim() === '2001';
+    }
+
+    async function playHistoryAnimation(container) {
+        const plane = container.querySelector('.captcha-plane');
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+        plane.classList.add('flight');
+        await new Promise(resolve => setTimeout(resolve, 1200));
+    }
+
+    function localDeck() {
+        const deck = [];
+        const snowImages = shuffled(snow);
+        const pools = galleries.map(category => ({
+            category, yes: shuffled(category.yes), no: shuffled(category.no)
+        }));
+
+        // three shuffled rounds, rotating the image pools to avoid identical grids
+        for (let round = 0; round < 3; round++) {
+            const stages = pools.map(({category, yes, no}) => {
+                const accepted = [yes[round % yes.length], yes[(round + 1) % yes.length]];
+                const rejected = [no[round % no.length], no[(round + 1) % no.length]];
+                return {
+                    kind: category.kind, title: category.title, prompt: category.prompt,
+                    render: container => photoPuzzle(container, [...accepted, ...rejected],
+                        accepted.map(image => image.file), false)
+                };
+            });
+            const image = snowImages[round];
+            const prompt = 'Find the added, fictional winter-camouflaged figure. Select tiles containing it; if there is none, select nothing.';
+            stages.push({
+                kind: 'sniper', title: 'Sniper check', prompt,
+                render: container => imagePuzzle(container, image, prompt)
+            });
+            deck.push(...shuffled(stages));
+        }
+
+        const traffic = originals[Math.floor(Math.random() * originals.length)];
+        const prompt = 'Select all tiles containing traffic signal lamps or their hoods. If there are none, select nothing.';
+        deck.push({
+            kind: 'traffic-tiles', title: 'One more traffic light check', prompt,
+            render: container => imagePuzzle(container, traffic, prompt)
+        }, {
+            kind: 'harambe', title: 'Harambe memorial check',
+            prompt: 'Select the gorilla (Harambe’s species). The photo is illustrative.',
+            render: container => photoPuzzle(container, originals, ['gorilla.jpeg'], true)
+        }, {
+            kind: 'history', title: '9/11 history check',
+            prompt: 'Enter the year of the September 11 attacks.', render: historyPuzzle
+        });
+        return deck;
     }
 
     const scripts = new Map();
@@ -232,5 +303,5 @@
         }
     }
 
-    window.CaptchaDemo = {imagePuzzle, harambePuzzle, historyPuzzle, mount};
+    window.CaptchaDemo = {localDeck, playHistoryAnimation, mount};
 })();
