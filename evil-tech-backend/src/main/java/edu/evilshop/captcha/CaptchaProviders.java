@@ -51,6 +51,7 @@ public class CaptchaProviders {
 
     private final Map<Provider, Credentials> enabled = new LinkedHashMap<>();
     private final String hostname;
+    private final boolean testMode;
     private final RestClient http;
 
     @org.springframework.beans.factory.annotation.Autowired
@@ -61,7 +62,17 @@ public class CaptchaProviders {
     CaptchaProviders(Environment env, RestClient http) {
         this.http = http;
         hostname = env.getProperty("SHOP_CAPTCHA_HOSTNAME", "").trim();
+        testMode = env.getProperty("SHOP_CAPTCHA_TEST_MODE", Boolean.class, false);
         String configured = env.getProperty("SHOP_CAPTCHA_PROVIDERS", "").trim();
+        if (testMode) {
+            String address = env.getProperty("server.address", env.getProperty("BIND_ADDRESS", "127.0.0.1"));
+            if (!Set.of("127.0.0.1", "localhost", "::1").contains(address)) {
+                throw new IllegalArgumentException("CAPTCHA test mode requires a loopback server address");
+            }
+            if (configured.isEmpty()) {
+                configured = "TURNSTILE,RECAPTCHA";
+            }
+        }
         if (configured.isEmpty()) {
             return;
         }
@@ -70,7 +81,17 @@ public class CaptchaProviders {
             String prefix = "SHOP_CAPTCHA_" + provider.name();
             String siteKey = env.getProperty(prefix + "_SITE_KEY", "").trim();
             String secret = env.getProperty(prefix + "_SECRET", "").trim();
-            if (siteKey.isEmpty() || secret.isEmpty() || enabled.containsKey(provider)) {
+            if (enabled.containsKey(provider)) {
+                throw new IllegalArgumentException("Duplicate CAPTCHA provider " + provider);
+            }
+            if (testMode) {
+                if (!siteKey.isEmpty() || !secret.isEmpty()) {
+                    throw new IllegalArgumentException("Do not mix private CAPTCHA credentials with test mode");
+                }
+                enabled.put(provider, testCredentials(provider));
+                continue;
+            }
+            if (siteKey.isEmpty() || secret.isEmpty()) {
                 throw new IllegalArgumentException("Invalid CAPTCHA configuration for " + provider);
             }
             if (provider != Provider.FRIENDLY && provider != Provider.GEETEST && hostname.isEmpty()) {
@@ -78,6 +99,24 @@ public class CaptchaProviders {
             }
             enabled.put(provider, new Credentials(siteKey, secret));
         }
+    }
+
+    private Credentials testCredentials(Provider provider) {
+        // these are the vendors' documented public testing keys, not account secrets
+        return switch (provider) {
+            case TURNSTILE -> new Credentials("3x00000000000000000000FF", "1x0000000000000000000000000000000AA");
+            case RECAPTCHA -> new Credentials("6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
+                    "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe");
+            case HCAPTCHA -> {
+                // hCaptcha documents that localhost and 127.0.0.1 are unsupported as hostnames
+                if (hostname.isBlank() || Set.of("localhost", "127.0.0.1", "::1").contains(hostname.toLowerCase(Locale.ROOT))) {
+                    throw new IllegalArgumentException("hCaptcha test mode requires a local hostname alias; see README");
+                }
+                yield new Credentials("10000000-ffff-ffff-ffff-000000000001",
+                        "0x0000000000000000000000000000000000000000");
+            }
+            default -> throw new IllegalArgumentException(provider + " requires its own registered credentials");
+        };
     }
 
     private static RestClient client() {
@@ -89,7 +128,7 @@ public class CaptchaProviders {
 
     public List<Widget> widgets() {
         return enabled.entrySet().stream()
-                .map(e -> new Widget(e.getKey(), e.getKey().label, e.getValue().siteKey()))
+                .map(e -> new Widget(e.getKey(), e.getKey().label + (testMode ? " (test mode)" : ""), e.getValue().siteKey()))
                 .toList();
     }
 
@@ -132,6 +171,12 @@ public class CaptchaProviders {
             JsonNode result = request.body(body).retrieve().body(JsonNode.class);
             if (result == null || !result.isObject()) {
                 return false;
+            }
+            if (testMode) {
+                // test keys give synthetic host/action data; still require a successful vendor response
+                return result.path("success").isBoolean() && result.path("success").booleanValue()
+                        && (provider != Provider.TURNSTILE ||
+                        "example.com".equals(result.path("hostname").asText()));
             }
             return switch (provider) {
                 case GEETEST -> "success".equals(result.path("status").asText())

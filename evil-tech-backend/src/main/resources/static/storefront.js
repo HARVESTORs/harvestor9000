@@ -504,11 +504,14 @@
                         $('captcha-progress').textContent = 'Local challenges verified';
                         if (providers.length === 0) {
                             setCaptchaStage(removal, 'complete-local', 'Verification complete',
-                                'Online verification disabled. Confirm the simulated removal.', 'Confirm removal');
+                                'Online verification disabled. Start the server with SHOP_CAPTCHA_TEST_MODE=true to try vendor widgets. Confirm the simulated removal.', 'Confirm removal');
                         } else {
                             setCaptchaStage(removal, 'consent', 'Optional online verification',
                                 'Continue to load third-party scripts from ' + providers.join(', ') +
-                                '. They may collect browser and network information. Use Skip demo & remove to stay offline.', 'Start online challenges');
+                                '. They may collect browser and network information. ' +
+                                (providers.some(name => name.endsWith('(test mode)'))
+                                    ? 'Test keys demonstrate widget interaction, not bot protection. ' : '') +
+                                'Use Skip demo & remove to stay offline.', 'Start online challenges');
                         }
                     } catch (e) {
                         $('captcha-status').textContent = e.message;

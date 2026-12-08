@@ -2,7 +2,7 @@
 
 A Java backend for a university dark-pattern demonstration. Six fictional laptops and phones. Twenty implemented manipulation mechanics. A local cartoon CEO named **MARGIN** who regards a sensible purchase as a personal attack.
 
-**This is a simulation:** every transaction is an entry in a mock ledger, contacts and reviews are invented, the cancellation gate accepts a synthetic transcript, and the API advertises `simulated: true`. There is no card processor, contacts import, microphone capture, biometric identification, external AI, or Grok dependency. Runtime behavior uses no external services.
+**This is a simulation:** every transaction is an entry in a mock ledger, contacts and reviews are invented, the cancellation gate accepts a synthetic transcript, and the API advertises `simulated: true`. There is no card processor, contacts import, microphone capture, biometric identification, external AI, or Grok dependency. Runtime behavior is offline by default; optional external CAPTCHA stages require explicit setup and visitor consent.
 
 ## Run
 
@@ -125,6 +125,27 @@ By default the application makes **no external CAPTCHA requests**. To demonstrat
 | `FRIENDLY` | Friendly Captcha v2 | [Client](https://developer.friendlycaptcha.com/docs/v2/getting-started/install), [verify](https://developer.friendlycaptcha.com/docs/v2/api/siteverify) |
 | `GEETEST` | GeeTest v4 | [Client and verify](https://docs.geetest.com/gt4/quick_integration_guide) |
 | `YANDEX` | Yandex SmartCaptcha | [Client](https://yandex.cloud/en/docs/smartcaptcha/concepts/widget-methods), [verify](https://yandex.cloud/en/docs/smartcaptcha/concepts/validation) |
+
+#### Account-free vendor test widgets on localhost
+
+After building the JAR, enable the providers' official public test keys:
+
+```bash
+SHOP_CAPTCHA_TEST_MODE=true PORT=8081 java -jar target/evil-tech-backend-1.0.0.jar
+```
+
+Open `http://127.0.0.1:8081/index.html`, add an item, remove it, finish the local puzzles, and opt in to online verification. The sequence uses Cloudflare Turnstile (its interactive test widget), then Google reCAPTCHA v2 (its test checkbox). Both widgets and validation requests go to the actual vendors; their test credentials do **not** provide bot protection. No provider account is needed. A network failure still blocks the test stage. These keys are for testing, not real-world security. Test mode refuses non-loopback server addresses or custom credentials.
+
+hCaptcha also offers public test keys, but its SDK does not support literal localhost/127.0.0.1 hostnames. To add it, create a local hostname alias (e.g. `127.0.0.1 eviltech.test` in your machine's hosts file), open the storefront at that alias, and run:
+
+```bash
+SHOP_CAPTCHA_TEST_MODE=true SHOP_CAPTCHA_PROVIDERS=TURNSTILE,RECAPTCHA,HCAPTCHA \
+SHOP_CAPTCHA_HOSTNAME=eviltech.test PORT=8081 java -jar target/evil-tech-backend-1.0.0.jar
+```
+
+Official test-key docs: [Cloudflare](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), [Google](https://developers.google.com/recaptcha/docs/faq), [hCaptcha](https://docs.hcaptcha.com/#integration-testing-test-keys). Google and hCaptcha test keys do not force real image puzzles. All six providers still support the actual registered credentials below.
+
+#### Registered provider credentials
 
 Example: enable two providers. Each needs its own registered public site key and private verification secret. Use the actual hostname reported by the provider, without scheme or port. In the case of Friendly Captcha use an API key as the secret; for GeeTest use the captcha ID as the site key and private captcha key as the secret.
 

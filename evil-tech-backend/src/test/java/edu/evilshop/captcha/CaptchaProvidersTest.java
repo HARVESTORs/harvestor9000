@@ -140,6 +140,82 @@ class CaptchaProvidersTest {
     }
 
     @Test
+    void publicTestKeysEnableInteractiveTurnstileThenGoogle() {
+        var testEnv = new MockEnvironment().withProperty("SHOP_CAPTCHA_TEST_MODE", "true");
+        var builder = RestClient.builder();
+        var testServer = MockRestServiceServer.bindTo(builder).build();
+        var demo = new CaptchaProviders(testEnv, builder.build());
+
+        assertEquals(java.util.List.of(Provider.TURNSTILE, Provider.RECAPTCHA),
+                demo.widgets().stream().map(CaptchaProviders.Widget::provider).toList());
+        assertTrue(demo.widgets().stream().allMatch(widget -> widget.label().endsWith("(test mode)")));
+        assertEquals("3x00000000000000000000FF", demo.widgets().get(0).siteKey());
+
+        var turnstile = new LinkedMultiValueMap<String, String>();
+        turnstile.add("secret", "1x0000000000000000000000000000000AA");
+        turnstile.add("response", "response-token");
+        testServer.expect(requestTo(Provider.TURNSTILE.url))
+                .andExpect(method(HttpMethod.POST)).andExpect(content().formData(turnstile))
+                .andRespond(withSuccess("{\"success\":true,\"hostname\":\"example.com\"}", MediaType.APPLICATION_JSON));
+        testServer.expect(requestTo(Provider.TURNSTILE.url))
+                .andRespond(withSuccess("{\"success\":true,\"hostname\":\"unexpected.example\"}", MediaType.APPLICATION_JSON));
+        var google = new LinkedMultiValueMap<String, String>();
+        google.add("secret", "6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe");
+        google.add("response", "response-token");
+        testServer.expect(requestTo(Provider.RECAPTCHA.url))
+                .andExpect(method(HttpMethod.POST)).andExpect(content().formData(google))
+                .andRespond(withSuccess("{\"success\":true}", MediaType.APPLICATION_JSON));
+        testServer.expect(requestTo(Provider.RECAPTCHA.url))
+                .andRespond(withSuccess("{\"success\":false}", MediaType.APPLICATION_JSON));
+
+        assertTrue(demo.verify(Provider.TURNSTILE, proof(Provider.TURNSTILE)));
+        assertFalse(demo.verify(Provider.TURNSTILE, proof(Provider.TURNSTILE)));
+        assertTrue(demo.verify(Provider.RECAPTCHA, proof(Provider.RECAPTCHA)));
+        assertFalse(demo.verify(Provider.RECAPTCHA, proof(Provider.RECAPTCHA)));
+        testServer.verify();
+    }
+
+    @Test
+    void hcaptchaTestModeRequiresHostnameAliasAndPostsTestKeys() {
+        var testEnv = new MockEnvironment().withProperty("SHOP_CAPTCHA_TEST_MODE", "true")
+                .withProperty("SHOP_CAPTCHA_PROVIDERS", "HCAPTCHA");
+        assertThrows(IllegalArgumentException.class, () -> new CaptchaProviders(testEnv, RestClient.create()));
+        testEnv.setProperty("SHOP_CAPTCHA_HOSTNAME", "eviltech.test");
+        var builder = RestClient.builder();
+        var testServer = MockRestServiceServer.bindTo(builder).build();
+        var demo = new CaptchaProviders(testEnv, builder.build());
+        assertEquals("10000000-ffff-ffff-ffff-000000000001", demo.widgets().get(0).siteKey());
+
+        var form = new LinkedMultiValueMap<String, String>();
+        form.add("response", "response-token");
+        form.add("secret", "0x0000000000000000000000000000000000000000");
+        form.add("sitekey", "10000000-ffff-ffff-ffff-000000000001");
+        testServer.expect(requestTo(Provider.HCAPTCHA.url))
+                .andExpect(method(HttpMethod.POST)).andExpect(content().formData(form))
+                .andRespond(withSuccess("{\"success\":true}", MediaType.APPLICATION_JSON));
+        assertTrue(demo.verify(Provider.HCAPTCHA, proof(Provider.HCAPTCHA)));
+        testServer.verify();
+    }
+
+    @Test
+    void publicTestModeCannotBindPubliclyOrMixWithCustomCredentials() {
+        var testEnv = new MockEnvironment().withProperty("SHOP_CAPTCHA_TEST_MODE", "true")
+                .withProperty("BIND_ADDRESS", "0.0.0.0");
+        assertThrows(IllegalArgumentException.class, () -> new CaptchaProviders(testEnv, RestClient.create()));
+
+        testEnv.setProperty("BIND_ADDRESS", "127.0.0.1");
+        testEnv.setProperty("SHOP_CAPTCHA_TURNSTILE_SECRET", "private-key");
+        assertThrows(IllegalArgumentException.class, () -> new CaptchaProviders(testEnv, RestClient.create()));
+
+        testEnv.setProperty("SHOP_CAPTCHA_TURNSTILE_SECRET", "");
+        testEnv.setProperty("SHOP_CAPTCHA_PROVIDERS", "FRIENDLY");
+        assertThrows(IllegalArgumentException.class, () -> new CaptchaProviders(testEnv, RestClient.create()));
+
+        testEnv.setProperty("SHOP_CAPTCHA_PROVIDERS", "RECAPTCHA,RECAPTCHA");
+        assertThrows(IllegalArgumentException.class, () -> new CaptchaProviders(testEnv, RestClient.create()));
+    }
+
+    @Test
     void hmacMatchesKnownVector() {
         assertEquals("f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8",
                 CaptchaProviders.sign("key", "The quick brown fox jumps over the lazy dog"));
