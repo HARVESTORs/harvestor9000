@@ -675,38 +675,43 @@
         }
 
         .captcha-grid {
-            display: flex;
-            flex-wrap: wrap;
-            margin: auto;
-            justify-content: space-around;
-            padding: 0;
-            align-self: center;
+            display: grid;
+            grid-template-columns: repeat(20, 1fr);
+            grid-template-rows: repeat(20, 1fr);
+            gap: 1px;
             position: absolute;
-            width: 100%;
-            height: 100%;
+            margin: 1px;
+            width: calc(100% - 2px);
+            height: calc(100% - 2px);
+            box-sizing: border-box;
         }
 
         .captcha-grid-tile {
             all: unset;
-            flex-grow: 0;
+            width: 100%;
+            height: 100%;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            background: transparent;
             padding: 0;
-            width: 4%;
-            height: 4%;
+            box-sizing: border-box;
+        }
+
+        .captcha-grid-tile:hover {
+            background: rgba(255, 255, 255, 0.2);
         }
 
         .captcha-button {
             all: unset;
-            flex-grow: 0;
-            background: #600000;
-            border: 1px #200000;
-            padding: 0;
+            display: block;
+            box-sizing: border-box;
             width: 100%;
             height: 100%;
+            cursor: pointer;
         }
 
-        .captcha-grid-line-break {
-            flex-basis: 100%;
-            height: 0;
+        .captcha-button.pressed {
+            background: rgba(0, 80, 255, 0.2);
+            outline: 2px solid rgb(0, 80, 255);
         }
 
         .captcha-image-container {
@@ -1275,7 +1280,7 @@
     </div>
     <div class="captcha-body">
         <div class="captcha-image-container">
-            <img class="captcha-image" id="captcha-image" src="http://localhost:8080/captcha/images/gorilla.jpeg" alt="oooo am i traffic light?? u dont know uuuuuu 👻👻👻👻">
+            <img class="captcha-image" id="captcha-image" src="">
             <div class="captcha-grid">
                 <div class="captcha-grid-tile"><button class="captcha-button" id="0" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="1" type="button" aria-pressed="false"></button></div>
@@ -1298,8 +1303,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="18" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="19" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="20" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="21" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="22" type="button" aria-pressed="false"></button></div>
@@ -1320,8 +1323,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="37" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="38" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="39" type="button" aria-pressed="false"></button></div>
-
-                <div class="captcha-grid-line-break"></div>
 
                 <div class="captcha-grid-tile"><button class="captcha-button" id="40" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="41" type="button" aria-pressed="false"></button></div>
@@ -1344,8 +1345,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="58" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="59" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="60" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="61" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="62" type="button" aria-pressed="false"></button></div>
@@ -1366,8 +1365,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="77" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="78" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="79" type="button" aria-pressed="false"></button></div>
-
-                <div class="captcha-grid-line-break"></div>
 
                 <div class="captcha-grid-tile"><button class="captcha-button" id="80" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="81" type="button" aria-pressed="false"></button></div>
@@ -1390,8 +1387,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="98" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="99" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="100" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="101" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="102" type="button" aria-pressed="false"></button></div>
@@ -1412,8 +1407,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="117" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="118" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="119" type="button" aria-pressed="false"></button></div>
-
-                <div class="captcha-grid-line-break"></div>
 
                 <div class="captcha-grid-tile"><button class="captcha-button" id="120" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="121" type="button" aria-pressed="false"></button></div>
@@ -1436,8 +1429,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="138" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="139" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="140" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="141" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="142" type="button" aria-pressed="false"></button></div>
@@ -1458,8 +1449,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="157" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="158" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="159" type="button" aria-pressed="false"></button></div>
-
-                <div class="captcha-grid-line-break"></div>
 
                 <div class="captcha-grid-tile"><button class="captcha-button" id="160" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="161" type="button" aria-pressed="false"></button></div>
@@ -1482,8 +1471,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="178" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="179" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="180" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="181" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="182" type="button" aria-pressed="false"></button></div>
@@ -1504,8 +1491,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="197" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="198" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="199" type="button" aria-pressed="false"></button></div>
-
-                <div class="captcha-grid-line-break"></div>
 
                 <div class="captcha-grid-tile"><button class="captcha-button" id="200" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="201" type="button" aria-pressed="false"></button></div>
@@ -1528,8 +1513,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="218" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="219" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="220" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="221" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="222" type="button" aria-pressed="false"></button></div>
@@ -1550,8 +1533,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="237" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="238" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="239" type="button" aria-pressed="false"></button></div>
-
-                <div class="captcha-grid-line-break"></div>
 
                 <div class="captcha-grid-tile"><button class="captcha-button" id="240" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="241" type="button" aria-pressed="false"></button></div>
@@ -1574,8 +1555,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="258" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="259" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="260" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="261" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="262" type="button" aria-pressed="false"></button></div>
@@ -1596,8 +1575,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="277" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="278" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="279" type="button" aria-pressed="false"></button></div>
-
-                <div class="captcha-grid-line-break"></div>
 
                 <div class="captcha-grid-tile"><button class="captcha-button" id="280" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="281" type="button" aria-pressed="false"></button></div>
@@ -1620,8 +1597,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="298" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="299" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="300" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="301" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="302" type="button" aria-pressed="false"></button></div>
@@ -1642,8 +1617,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="317" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="318" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="319" type="button" aria-pressed="false"></button></div>
-
-                <div class="captcha-grid-line-break"></div>
 
                 <div class="captcha-grid-tile"><button class="captcha-button" id="320" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="321" type="button" aria-pressed="false"></button></div>
@@ -1666,8 +1639,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="338" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="339" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="340" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="341" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="342" type="button" aria-pressed="false"></button></div>
@@ -1689,8 +1660,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="358" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="359" type="button" aria-pressed="false"></button></div>
 
-                <div class="captcha-grid-line-break"></div>
-
                 <div class="captcha-grid-tile"><button class="captcha-button" id="360" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="361" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="362" type="button" aria-pressed="false"></button></div>
@@ -1711,8 +1680,6 @@
                 <div class="captcha-grid-tile"><button class="captcha-button" id="377" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="378" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="379" type="button" aria-pressed="false"></button></div>
-
-                <div class="captcha-grid-line-break"></div>
 
                 <div class="captcha-grid-tile"><button class="captcha-button" id="380" type="button" aria-pressed="false"></button></div>
                 <div class="captcha-grid-tile"><button class="captcha-button" id="381" type="button" aria-pressed="false"></button></div>
@@ -1865,6 +1832,8 @@
 <div class="toast-stack" id="toastStack"></div>
 
 <script>
+    const images = ["gorilla.jpeg", "beans.jpg", "snipin.jpg", "traffic_terror.jpg"];
+
     (() => {
         const $ = id => document.getElementById(id);
         const state = {
@@ -1979,9 +1948,8 @@
             }[c]))
         }
 
-        async function initCaptcha() {
-            console.log("AAAAAAAAAAAAAAAAAAA");
-            openCaptcha();
+        async function mainCaptcha() {
+            const solution = setCaptchaImage();
 
             let pressed = new Array(400);
             pressed.fill(0);
@@ -1990,20 +1958,73 @@
 
             buttons.forEach(button => button.addEventListener('click', _ => {
                 if(button.getAttribute("aria-pressed") === "false") {
-                    button.setAttribute("aria-pressed", "true")
+                    button.setAttribute("aria-pressed", "true");
                     pressed[button.id] = 1;
+                    button.classList.add('pressed');
                 }
                 else {
-                    button.setAttribute("aria-pressed", "false")
+                    button.setAttribute("aria-pressed", "false");
                     pressed[button.id] = 0;
+                    button.classList.remove('pressed');
                 }
             }));
 
-            $("captcha-verify-button").onclick = () => verify(pressed);
+            $("captcha-verify-button").onclick = () => verify(pressed, solution);
         }
 
-        async function verify(p) {
-            console.log(p)
+        function openCaptcha() {
+            $('captchaBackdrop').classList.add('open');
+            $('captcha').classList.add('open');
+            document.body.classList.add('scroll-disabled');
+        }
+
+        function setCaptchaImage() {
+            const imageIndex = Math.floor(Math.random() * images.length);
+            const randomImage = images[imageIndex];
+
+            document.getElementById("captcha-image").src = `http://localhost:8080/captcha/images/${randomImage}`;
+
+            return captchaSolutionGenerator(imageIndex);
+        }
+
+        function captchaSolutionGenerator(imageIndex) {
+            let solution = new Array(400);
+            solution.fill(0);
+
+                if (images[imageIndex] === "gorilla.jpeg") {
+                    solution = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+                }
+                if (images[imageIndex] === "beans.jpg") {
+                    solution = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+                }
+                if (images[imageIndex] === "snipin.jpg") {
+                    solution = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+                }
+                if (images[imageIndex] === "traffic_terror.jpg") {
+                    solution = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+                }
+
+            return solution;
+        }
+
+        function verify(pressed, solution) {
+            console.log(pressed);
+            console.log(solution);
+
+            let isSolution = true;
+
+            for (let i = 0; i < solution.length; i++) {
+                if (pressed[i] !== solution[i]) {
+                    isSolution = false;
+                }
+            }
+
+            if (isSolution) {
+                console.log("passed");
+            }
+            else {
+                console.log("failed");
+            }
         }
 
         function log(title, data) {
@@ -2212,12 +2233,6 @@
             $('cartDrawer').classList.remove('open')
         }
 
-        function openCaptcha() {
-            $('captchaBackdrop').classList.add('open');
-            $('captcha').classList.add('open');
-            document.body.classList.add('scroll-disabled')
-        }
-
         function openModal(id) {
             $('modalBackdrop').classList.add('open');
             $(id).classList.add('open')
@@ -2388,7 +2403,9 @@
             if (cap) {
                 closeDrawer();
                 toast("Item removal failed", "Prove that you're not a robot");
-                await initCaptcha();
+                setCaptchaImage();
+                openCaptcha();
+                await mainCaptcha();
             }
 
             if (e.target.matches('[data-close-modal]')) {
