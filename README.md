@@ -9,14 +9,15 @@ A Java backend for a university dark-pattern demonstration. Six fictional laptop
 Requires **JDK 17 or later**. Build with Maven 3.6.3+ or the included checksum-pinned bootstrap (`curl`, `tar`, and `sha512sum`/`shasum` required on first use). The first source build downloads dependencies from Maven Central.
 
 ```sh
+cd evil-tech-backend
 ./mvnw test
 ./mvnw package
 java -jar target/evil-tech-backend-1.0.0.jar
 ```
 
-On a Windows, use an installed Maven: `mvn test`, `mvn package`, then the same `java -jar` command. A prebuilt executable JAR is also delivered beside this source folder; it requires only Java, with no dependency downloads.
+On Windows, use an installed Maven: `mvn test`, `mvn package`, then the same `java -jar` command.
 
-The API listens at `http://127.0.0.1:8080`. It stores demo state in `./data/evilshop.mv.db`, relative to the working directory. Stop with Ctrl+C. All demo state survives restarts; stop the server and delete that **demo data directory** to reset it. Do not run multiple application instances against the same database file.
+The API listens at `http://127.0.0.1:8080`. Open [the storefront](http://127.0.0.1:8080/index.html) in your browser. It stores demo state in `./data/evilshop.mv.db`, relative to the working directory. Stop with Ctrl+C. All demo state survives restarts; stop the server and delete that **demo data directory** to reset it. Do not run multiple application instances against the same database file.
 
 Run the scripted presentation while the server is running:
 
@@ -55,7 +56,7 @@ It demonstrates context pricing, refresh markup, bait-and-switch, timed cart inf
 
 ## API usage
 
-[OpenAPI specification](docs/openapi.yaml) describes requests, responses, errors, and examples. Import it into Postman or an OpenAPI viewer. No hosted Swagger UI or storefront is included; this project is the backend.
+The API table below describes the available routes. The storefront uses these same endpoints; there is no hosted Swagger UI.
 
 Create a fictional shopper:
 
@@ -86,7 +87,7 @@ curl -s http://127.0.0.1:8080/api/cart/items \
 | POST | `/api/products/{id}/refresh` | Apply one 20% refresh increment |
 | POST | `/api/products/{id}/attention` | Return `WAIT` or `REDIRECT` based on server time |
 | GET | `/api/cart` | Current calculated cart |
-| POST | `/api/cart/items` | Add `{productId, quantity}` |
+| POST | `/api/cart/items` | Add `{productId, quantity}`; 1–10 units per request, max 10 per SKU |
 | DELETE | `/api/cart/items/{lineId}` | Remove line and record mock 2% fee |
 | POST | `/api/checkout/quote` | `{months:0..36, coupon?:"HELL15", includePremium?:false}`; zero months means pay in full |
 | POST | `/api/checkout` | Commit `{quoteId}` once; mock payment/finance obligation only |
@@ -110,6 +111,8 @@ Cart entries lock device, score and refresh pricing when first added. Later quan
 
 Checkout first creates a quote containing **every** fee and the payment schedule. A quote locks the displayed price for 60 seconds. Cart or premium membership changes invalidate it. Checkout uses only the stored quote; clients cannot submit prices. `includePremium:false` avoids a new membership and does not cancel an existing one. Financing records the **total obligation**, not a debit today, and does not schedule real or mock monthly charges.
 
+The storefront's cart-removal prompt is a simulated obstacle, not a real CAPTCHA. Cancel leaves the cart unchanged; confirming submits one removal with an idempotency key and records the existing mock restocking fee.
+
 The warranty endpoint is a standalone fictional spin for a catalog SKU; it does not issue a real warranty contract. The 500-word gate checks text only and stores no raw transcript. Direct cancellation is independent of operation limits.
 
 ## Implementation and verification
@@ -118,10 +121,21 @@ Spring Boot 3.5.16, Java 17 language target, JDBC, file-backed H2, Jackson, Jaka
 
 `SessionStore` persists one JSON aggregate per shopper. A database row lock wraps each mutation, including random warranty outcomes, mock debits, audit events and idempotency records. Failures roll the transaction back. Tokens are randomly generated and only their SHA-256 hashes are stored. All currency calculations use decimal money with two decimal places and HALF_UP rounding. Compounded multipliers use bounded precision to keep old carts serializable.
 
-Tests cover pricing composition, rounding, loan amortization, every warranty roll, exact transcript matching, API validation/authentication, timer boundaries, persistence round trips, replay conflicts, concurrent duplicate requests, quote expiry, premium/quote invalidation, and rollback. See `VERIFICATION.md` for the executed results.
+Tests cover pricing composition, rounding, loan amortization, every warranty roll, exact transcript matching, API validation/authentication, timer boundaries, persistence round trips, replay conflicts, concurrent duplicate requests, quote expiry, premium/quote invalidation, and rollback. Run `./mvnw test` from `evil-tech-backend` to verify the current revision.
+
+For an optional storefront smoke test, with the backend running locally and Node.js installed:
+
+```sh
+cd evil-tech-backend
+npm install --no-save --no-package-lock playwright
+npx playwright install chromium
+node scripts/ui-smoke.cjs
+```
+
+The smoke test creates its own fictional shopper, checks cart removal and checkout, and does not touch other shoppers. Set `CHROMIUM_PATH` to use an existing compatible Chromium executable. Use a fresh demo shopper to inspect corrected pricing: stored carts, checkout quotes and orders intentionally retain their original price snapshots.
 
 Demo limits: 1,000 shopper sessions, 1,000 replayable operations per shopper, 500 ledger entries, 10 units per SKU, 20 retained quotes, last 300 events, 30 days total clock advancement, 32 KiB request bodies. These bounds keep the local classroom exercise manageable. This is a single-instance teaching backend, not a production commerce platform.
 
-Environment: `PORT` (8080), `BIND_ADDRESS` (127.0.0.1), `DB_URL` (the file-backed H2 JDBC URL). No secrets or API keys are needed. For a container, the included Dockerfile builds the application; publish only to loopback for a local demo, for example `-p 127.0.0.1:8080:8080`. Container execution is optional. a
+Environment: `PORT` (8080), `BIND_ADDRESS` (127.0.0.1), `DB_URL` (the file-backed H2 JDBC URL). No secrets or API keys are needed. For a container, the included Dockerfile builds the application; publish only to loopback for a local demo, for example `-p 127.0.0.1:8080:8080`. Container execution is optional.
 
 Framework compatibility reference: [Spring Boot 3.5 system requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html)

@@ -64,6 +64,74 @@ class ShopApiTest {
         call("POST","/api/cart/items",token,key(),Map.of("productId","nonexistent","quantity",1),404);
         call("POST","/api/subscription/cancel",token,key(),Map.of("transcript","x".repeat(33000)),413);
     }
+    @Test
+    void quantityLimitAppliesToFirstAndLaterAdditions() throws Exception {
+        String token = session();
+        String path = "/api/cart/items";
+
+        call("POST", path, token, key(), Map.of("productId", "phone-emperor", "quantity", 11), 422);
+        assertEquals(0, get("/api/cart", token).path("items").size());
+        assertEquals(50, get("/api/me", token).path("smartnessScore").asInt());
+
+        post(path, token, Map.of("productId", "phone-emperor", "quantity", 9));
+        String replayKey = key();
+        var body = Map.of("productId", "phone-emperor", "quantity", 1);
+        JsonNode full = call("POST", path, token, replayKey, body, 200);
+        assertEquals(10, full.at("/cart/items/0/quantity").asInt());
+        assertEquals(full, call("POST", path, token, replayKey, body, 200));
+
+        assertEquals("QUANTITY_LIMIT", call("POST", path, token, key(), body, 422).path("error").asText());
+        JsonNode cart = get("/api/cart", token);
+        assertEquals(1, cart.path("items").size());
+        assertEquals(10, cart.at("/items/0/quantity").asInt());
+        assertEquals(full.at("/cart/items/0/lineId"), cart.at("/items/0/lineId"));
+        assertEquals(full.at("/cart/version"), cart.path("version"));
+        assertEquals(amount(full.at("/cart/subtotal")), amount(cart.path("subtotal")));
+        assertEquals(full.path("smartnessScore").asInt(), get("/api/me", token).path("smartnessScore").asInt());
+    }
+
+    @Test
+    void advanceLimitsAndRejectedOperationsLeaveTimeUnchanged() throws Exception {
+        String token = session();
+        String path = "/api/demo/advance";
+        String start = get("/api/me", token).path("demoTime").asText();
+
+        call("POST", path, token, key(), Map.of("seconds", 86401), 422);
+        assertEquals(start, get("/api/me", token).path("demoTime").asText());
+
+        for (int day = 0; day < 30; day++) {
+            advance(token, 86400);
+        }
+        String end = Instant.parse(start).plus(Duration.ofDays(30)).toString();
+        assertEquals(end, get("/api/me", token).path("demoTime").asText());
+        assertEquals("TIME_LIMIT", call("POST", path, token, key(), Map.of("seconds", 1), 422).path("error").asText());
+        assertEquals(end, get("/api/me", token).path("demoTime").asText());
+    }
+
+    @Test
+    void fractionalValuesAreNotSilentlyTruncated() throws Exception {
+        String token = session();
+        call("POST", "/api/cart/items", token, key(), Map.of("productId", "phone-emperor", "quantity", 1.5), 400);
+        call("POST", "/api/demo/advance", token, key(), Map.of("seconds", 1.5), 400);
+        call("POST", "/api/checkout/quote", token, key(), Map.of("months", 1.5), 400);
+        call("PUT", "/api/context", token, key(), Map.of("os", "LINUX", "batteryPercent", 20.5, "charging", false), 400);
+        assertEquals(0, get("/api/cart", token).path("items").size());
+        assertEquals(50, get("/api/me", token).path("smartnessScore").asInt());
+    }
+
+    @Test
+    void storefrontAndScriptAreServed() throws Exception {
+        String html = mvc.perform(MockMvcRequestBuilders.get("/index.html"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("src=\"storefront.js\""));
+        assertTrue(html.contains("id=\"toastStack\""));
+        assertFalse(html.contains("<<<<<<<"));
+        assertFalse(html.contains(">>>>>>>"));
+
+        mvc.perform(MockMvcRequestBuilders.get("/storefront.js"))
+                .andExpect(status().isOk());
+    }
+
     @Test void productClassesContextRefreshAndScore() throws Exception {
         String token=session();
         JsonNode laptop=get("/api/products/laptop-sensible",token);

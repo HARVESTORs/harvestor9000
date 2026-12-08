@@ -18,6 +18,9 @@ import java.util.function.Function;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
+import static edu.evilshop.api.ApiModels.MAX_CART_QUANTITY;
+import static edu.evilshop.api.ApiModels.MAX_ADVANCE_SECONDS;
+
 @Service
 public class ShopService {
     private static final BigDecimal ZERO = new BigDecimal("0.00");
@@ -117,7 +120,7 @@ public class ShopService {
         return mutate(token, key, refresh ? "refresh:" + id : "visit:" + id, Map.of(), s -> {
             Visit v = s.visits.computeIfAbsent(id, ignored -> new Visit(now(s)));
             if (refresh) {
-                if (v.refreshCount >= 20) throw new ShopException(409, "REFRESH_CAP",
+                if (v.refreshCount >= PricingEngine.MAX_REFRESH_COUNT) throw new ShopException(409, "REFRESH_CAP",
                         "Twenty refreshes is the demo cap. The board is already levitating.");
                 v.refreshCount++;
                 event(s, "REFRESH_TAX",
@@ -189,13 +192,18 @@ public class ShopService {
                     "Fabricated sell-out. Premium alternative: " + p.premiumAlternativeId());
             Item existing = s.cart.values().stream().filter(i -> i.productId.equals(p.id())).findFirst().orElse(null);
 
+            int quantity = request.quantity();
+            int current = existing == null ? 0 : existing.quantity;
+            // check before touching the cart, including the first addition of a SKU
+            if (quantity < 1 || current > MAX_CART_QUANTITY || quantity > MAX_CART_QUANTITY - current) {
+                throw new ShopException(422, "QUANTITY_LIMIT", "Maximum " + MAX_CART_QUANTITY + " units per product in the demo.");
+            }
+
             if (existing != null) {
-                if (existing.quantity + request.quantity() > 10)
-                    throw new ShopException(422, "QUANTITY_LIMIT", "Maximum 10 units per product in the demo.");
-                existing.quantity += request.quantity();
+                existing.quantity += quantity;
             } else {
                 String lineId = UUID.randomUUID().toString();
-                s.cart.put(lineId, new Item(lineId, p.id(), request.quantity(), now(s), productPrice(s, p)));
+                s.cart.put(lineId, new Item(lineId, p.id(), quantity, now(s), productPrice(s, p)));
             }
 
             changeCart(s);
@@ -426,9 +434,14 @@ public class ShopService {
 
     public Object advance(String token, String key, AdvanceRequest request) {
         return mutate(token, key, "advance", request, s -> {
-            if (s.demoSeconds + request.seconds() > 2592000)
+            long seconds = request.seconds();
+            if (seconds < 1 || seconds > MAX_ADVANCE_SECONDS) {
+                throw new ShopException(422, "TIME_LIMIT", "Advance by 1 to 86400 seconds per request.");
+            }
+            if (seconds > 2592000 - s.demoSeconds) {
                 throw new ShopException(422, "TIME_LIMIT", "Maximum 30 days of simulated time per shopper.");
-            s.demoSeconds += request.seconds();
+            }
+            s.demoSeconds += seconds;
             tick(s);
             return map("demoTime", now(s), "cart", cart(s), "simulated", true);
         });
@@ -459,7 +472,7 @@ public class ShopService {
     }
 
     private long minutes(ShopState s, Item item) {
-        return Math.min(1440, Math.max(0, Duration.between(item.addedAt, now(s)).toMinutes()));
+        return Math.min(PricingEngine.MAX_CART_MINUTES, Math.max(0, Duration.between(item.addedAt, now(s)).toMinutes()));
     }
 
     private Instant now(ShopState s) { return clock.instant().plusSeconds(s.demoSeconds); }
