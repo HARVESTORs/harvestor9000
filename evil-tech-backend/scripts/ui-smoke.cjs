@@ -18,6 +18,8 @@ async function main() {
             }
         });
 
+        // choose the gorilla asset for the deterministic offline puzzle fixture
+        await page.addInitScript(() => { Math.random = () => 0; });
         await page.goto(base + '/index.html');
         await page.locator('[data-add="phone-emperor"]').waitFor();
         assert.equal(await page.locator('[data-add]').count(), 6);
@@ -37,7 +39,20 @@ async function main() {
         assert.equal(await page.locator('#cartCount').textContent(), '1');
 
         await page.locator('[data-remove-captcha]').click();
+        await page.locator('.captcha-tile').first().click();
         await page.locator('#captcha-verify-button').click();
+        assert.match(await page.locator('#captcha-status').textContent(), /Incorrect/);
+        assert.equal(deletes.length, 0);
+        await page.locator('.captcha-tile').first().click();
+        await page.locator('#captcha-verify-button').click();
+        await page.locator('#captcha-stage img[alt="Gorilla"]').click();
+        await page.locator('#captcha-verify-button').click();
+        await page.locator('#captcha-stage input').fill('1999');
+        await page.locator('#captcha-verify-button').click();
+        assert.match(await page.locator('#captcha-status').textContent(), /Incorrect/);
+        await page.locator('#captcha-stage input').fill('2001');
+        await page.locator('#captcha-verify-button').click();
+        await page.getByRole('button', {name: 'Confirm removal'}).click();
         await page.waitForFunction(() => document.getElementById('cartCount').textContent === '0');
         await page.locator('#cartDrawer.open').waitFor();
         await page.locator('#captcha.open').waitFor({state: 'detached'});
@@ -72,6 +87,11 @@ async function main() {
         assert.equal(receipts[0].status, 'SIMULATED_ORDER');
         assert.equal(receipts[0].quote.premiumSelected, false);
         assert.deepEqual(errors, []);
+        await page.goto(base + '/solution_generator.html');
+        await page.getByRole('button', {name: 'Tile 0', exact: true}).click();
+        assert.equal(await page.locator('#solution').textContent(), '[0]');
+        await page.locator('#image').selectOption('beans.jpg');
+        assert.equal(await page.locator('#solution').textContent(), '[]');
         console.log('storefront smoke test passed');
     } finally {
         await browser.close();

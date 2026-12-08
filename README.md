@@ -111,7 +111,37 @@ Cart entries lock device, score and refresh pricing when first added. Later quan
 
 Checkout first creates a quote containing **every** fee and the payment schedule. A quote locks the displayed price for 60 seconds. Cart or premium membership changes invalidate it. Checkout uses only the stored quote; clients cannot submit prices. `includePremium:false` avoids a new membership and does not cancel an existing one. Financing records the **total obligation**, not a debit today, and does not schedule real or mock monthly charges.
 
-The storefront's cart-removal prompt is a simulated obstacle, not a real CAPTCHA. Cancel leaves the cart unchanged; confirming submits one removal with an idempotency key and records the existing mock restocking fee.
+The cart-removal dialog runs three local classroom puzzles (traffic-light grid, Harambe gorilla selection, and a non-graphic September 11 history question). The image masks are not security controls. Cancel leaves the cart unchanged; confirming submits one removal with an idempotency key and records the existing mock restocking fee. **Skip demo & remove** is an explicit accessibility/offline escape hatch.
+
+### Optional real CAPTCHA chain
+
+By default the application makes **no external CAPTCHA requests**. To demonstrate actual CAPTCHA services after the local puzzles, configure any subset of the six providers below in the desired order. Every configured provider is verified by the Java server before advancing; provider failures do not count as success. The user must explicitly opt in before any third-party SDK is loaded. These SDKs run in the page and may collect browser and network signals; only enable them with informed participant consent, on a domain approved for the demo. This is a mock store, not an anti-abuse system or a real purchase flow.
+
+| Provider ID | Integration | Documentation |
+|---|---|---|
+| `RECAPTCHA` | Google reCAPTCHA v2 checkbox | [Client](https://developers.google.com/recaptcha/docs/display), [verify](https://developers.google.com/recaptcha/docs/verify) |
+| `HCAPTCHA` | hCaptcha explicit widget | [Client and verify](https://docs.hcaptcha.com/) |
+| `TURNSTILE` | Cloudflare Turnstile managed widget | [Client](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/), [verify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) |
+| `FRIENDLY` | Friendly Captcha v2 | [Client](https://developer.friendlycaptcha.com/docs/v2/getting-started/install), [verify](https://developer.friendlycaptcha.com/docs/v2/api/siteverify) |
+| `GEETEST` | GeeTest v4 | [Client and verify](https://docs.geetest.com/gt4/quick_integration_guide) |
+| `YANDEX` | Yandex SmartCaptcha | [Client](https://yandex.cloud/en/docs/smartcaptcha/concepts/widget-methods), [verify](https://yandex.cloud/en/docs/smartcaptcha/concepts/validation) |
+
+Example: enable two providers. Each needs its own registered public site key and private verification secret. Use the actual hostname reported by the provider, without scheme or port. In the case of Friendly Captcha use an API key as the secret; for GeeTest use the captcha ID as the site key and private captcha key as the secret.
+
+```bash
+export SHOP_CAPTCHA_PROVIDERS=RECAPTCHA,TURNSTILE
+export SHOP_CAPTCHA_HOSTNAME=demo.example.edu
+export SHOP_CAPTCHA_RECAPTCHA_SITE_KEY='<public site key>'
+export SHOP_CAPTCHA_RECAPTCHA_SECRET='<private secret>'
+export SHOP_CAPTCHA_TURNSTILE_SITE_KEY='<public site key>'
+export SHOP_CAPTCHA_TURNSTILE_SECRET='<private secret>'
+```
+
+All six: `SHOP_CAPTCHA_PROVIDERS=RECAPTCHA,HCAPTCHA,TURNSTILE,FRIENDLY,GEETEST,YANDEX`. For each enabled ID, set `SHOP_CAPTCHA_<ID>_SITE_KEY` and `SHOP_CAPTCHA_<ID>_SECRET`. Missing settings or duplicate IDs fail application startup rather than silently skipping a stage. Register the actual demonstration domain(s) with each provider and check account quotas and terms before enabling them. Do not commit credentials; they belong in the server environment. Some adaptive services may pass a human without showing a visual puzzle. No third-party account or payment is set up by this repository.
+
+The chain API is `GET /api/captcha/providers`, `POST /api/captcha/start/{lineId}`, and `POST /api/captcha/{id}/verify`, `/complete`, or `/cancel`. The server binds a run to the shopper session and cart line, verifies the current provider immediately, and expires runs after 30 minutes. The completion endpoint uses the run ID as the removal idempotency key. Reloading the server clears in-memory runs. The direct removal endpoint remains available for the API demo and accessibility escape hatch. This is deliberately not a mechanism that forces customers to pass CAPTCHA to exercise their rights.
+
+Edit image tile masks with `/solution_generator.html` (6×6, row-major, zero-based indices), then update `captcha.js`. The gorilla image is illustrative; it is not identified as an authenticated photograph of Harambe.
 
 The warranty endpoint is a standalone fictional spin for a catalog SKU; it does not issue a real warranty contract. The 500-word gate checks text only and stores no raw transcript. Direct cancellation is independent of operation limits.
 

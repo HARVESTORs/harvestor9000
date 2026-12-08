@@ -669,16 +669,73 @@
             background: #f1f5f9
         }
 
-        .captcha-image {
-            margin: auto;
-            align-self: center;
-            display: block;
+        .captcha-tile-grid {
             width: 100%;
-            height: auto;
+            aspect-ratio: 1;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            background-size: 100% 100%;
+            background-position: center;
         }
 
-        .grid-tile {
+        .captcha-tile {
+            border: 1px solid rgba(255, 255, 255, .8);
+            background: transparent;
+            cursor: pointer;
+            min-width: 0;
+        }
 
+        .captcha-tile[aria-pressed="true"], .captcha-photos button[aria-pressed="true"] {
+            background: rgba(2, 132, 199, .45);
+            outline: 3px solid #0284c7;
+            outline-offset: -3px;
+        }
+
+        .captcha-photos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .captcha-photos button {
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .captcha-photos img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+        }
+
+        .captcha-foot {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        #captcha-stage {
+            margin: 12px 0;
+            overflow: auto;
+        }
+
+        #captcha-status {
+            color: var(--muted);
+            min-height: 1.4em;
+        }
+
+        .captcha-history-image {
+            display: block;
+            width: 100%;
+            margin-bottom: 12px;
+        }
+
+        #captcha-stage input {
+            display: block;
+            width: 100%;
+            margin-top: 8px;
         }
 
         .cart-line {
@@ -1221,19 +1278,20 @@
 <aside class="captcha" id="captcha" role="dialog" aria-modal="true" aria-labelledby="captcha-title">
     <div class="captcha-head">
         <div>
-            <h5>Simulated removal obstacle</h5>
+            <h5 id="captcha-progress">Removal verification</h5>
             <h2 id="captcha-title">Traffic lights?</h2>
         </div>
     </div>
     <div class="captcha-body">
-        <div class="captcha-grid">
-            <img class="captcha-image" id="captcha-image" src="captcha/images/gorilla.jpeg" alt="A gorilla, not a traffic light">
-            <p>This is a demo, not a real CAPTCHA. Confirm removal to proceed with the simulated 2% fee, or cancel.</p>
-        </div>
+        <p id="captcha-prompt"></p>
+        <div id="captcha-stage"></div>
+        <p id="captcha-status" role="status" aria-live="polite"></p>
+        <p>University demo only. Removing an item incurs a simulated 2% fee. No real money is charged.</p>
     </div>
     <div class="captcha-foot">
         <button class="ghost" id="captcha-cancel-button" type="button">Cancel</button>
-        <button class="captcha-verify" id="captcha-verify-button" type="button">Confirm removal</button>
+        <button class="ghost" id="captcha-skip-button" type="button">Skip demo &amp; remove</button>
+        <button class="captcha-verify" id="captcha-verify-button" type="button">Verify</button>
     </div>
 </aside>
 
@@ -1359,6 +1417,7 @@
 
 
 <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+<script src="captcha.js" defer></script>
 <script src="storefront.js" defer></script>
 </body>
 </html>

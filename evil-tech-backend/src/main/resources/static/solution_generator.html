@@ -1,562 +1,78 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CAPTCHA solution editor</title>
     <style>
-        .captcha-body {
-            padding: 18px 22px;
-            margin: auto;
-            width: 444px;
-            height: 436px;
-        }
-
-        .captcha-foot {
-            padding: 18px 22px;
-            align-self: center;
-        }
-
-        .captcha-grid {
+        body { font-family: system-ui, sans-serif; max-width: 600px; margin: 24px auto; padding: 0 16px; }
+        .grid {
+            width: min(100%, 500px);
+            aspect-ratio: 1;
             display: grid;
-            grid-template-columns: repeat(20, 1fr);
-            grid-template-rows: repeat(20, 1fr);
-            gap: 1px;
-            position: absolute;
-            margin: 1px;
-            width: calc(100% - 2px);
-            height: calc(100% - 2px);
-            box-sizing: border-box;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            background-size: 100% 100%;
+            margin: 16px 0;
         }
-
-        .captcha-grid-tile {
-            all: unset;
-            width: 100%;
-            height: 100%;
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            background: transparent;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        .captcha-grid-tile:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
-
-        .captcha-button {
-            all: unset;
-            display: block;
-            box-sizing: border-box;
-            width: 100%;
-            height: 100%;
-            cursor: pointer;
-        }
-
-        .captcha-button.pressed {
-            background: rgba(0, 80, 255, 0.2);
-            outline: 2px solid rgb(0, 80, 255);
-        }
-
-        .captcha-image-container {
-            display: flex;
-            flex-wrap: wrap;
-            margin: auto;
-            padding: 0;
-            position: relative;
-            width: 400px;
-            height: 400px;
-        }
-
-        .captcha-image {
-            position: absolute;
-            margin: auto;
-            padding: 0;
-            align-self: center;
-            width: 400px;
-            height: 400px;
-        }
+        .grid button { border: 1px solid white; background: transparent; cursor: pointer; }
+        .grid button[aria-pressed="true"] { background: rgba(2, 132, 199, .45); outline: 3px solid #0284c7; outline-offset: -3px; }
+        output { display: block; overflow-wrap: anywhere; padding: 16px 0; font-family: monospace; }
     </style>
 </head>
 <body>
-<div class="captcha-body">
-    <div class="captcha-image-container">
-        <img class="captcha-image" id="captcha-image" src="captcha/images/">
-        <div class="captcha-grid">
-            <div class="captcha-grid-tile"><button class="captcha-button" id="0" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="1" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="2" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="3" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="4" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="5" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="6" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="7" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="8" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="9" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="10" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="11" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="12" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="13" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="14" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="15" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="16" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="17" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="18" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="19" type="button" aria-pressed="false"></button></div>
+    <h1>CAPTCHA solution editor</h1>
+    <p>Select the tiles that belong to the answer. Indices start at 0 in the top-left and go row by row. Paste the array into <code>captcha.js</code>.</p>
+    <label>Image
+        <select id="image">
+            <option>gorilla.jpeg</option>
+            <option>beans.jpg</option>
+            <option>snipin.jpg</option>
+            <option>traffic_terror.jpg</option>
+        </select>
+    </label>
+    <div class="grid" id="grid" role="group" aria-label="Solution tiles"></div>
+    <button id="clear" type="button">Clear</button>
+    <output id="solution">[]</output>
+    <script>
+        const grid = document.getElementById('grid');
+        const image = document.getElementById('image');
+        const solution = document.getElementById('solution');
+        const selected = new Set();
 
-            <div class="captcha-grid-tile"><button class="captcha-button" id="20" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="21" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="22" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="23" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="24" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="25" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="26" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="27" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="28" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="29" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="30" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="31" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="32" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="33" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="34" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="35" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="36" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="37" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="38" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="39" type="button" aria-pressed="false"></button></div>
+        function update() {
+            solution.textContent = JSON.stringify([...selected].sort((a, b) => a - b));
+        }
 
-            <div class="captcha-grid-tile"><button class="captcha-button" id="40" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="41" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="42" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="43" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="44" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="45" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="46" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="47" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="48" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="49" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="50" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="51" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="52" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="53" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="54" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="55" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="56" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="57" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="58" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="59" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="60" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="61" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="62" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="63" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="64" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="65" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="66" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="67" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="68" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="69" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="70" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="71" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="72" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="73" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="74" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="75" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="76" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="77" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="78" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="79" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="80" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="81" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="82" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="83" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="84" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="85" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="86" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="87" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="88" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="89" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="90" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="91" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="92" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="93" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="94" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="95" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="96" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="97" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="98" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="99" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="100" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="101" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="102" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="103" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="104" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="105" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="106" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="107" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="108" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="109" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="110" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="111" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="112" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="113" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="114" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="115" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="116" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="117" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="118" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="119" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="120" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="121" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="122" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="123" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="124" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="125" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="126" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="127" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="128" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="129" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="130" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="131" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="132" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="133" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="134" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="135" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="136" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="137" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="138" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="139" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="140" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="141" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="142" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="143" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="144" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="145" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="146" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="147" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="148" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="149" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="150" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="151" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="152" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="153" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="154" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="155" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="156" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="157" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="158" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="159" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="160" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="161" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="162" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="163" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="164" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="165" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="166" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="167" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="168" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="169" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="170" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="171" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="172" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="173" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="174" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="175" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="176" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="177" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="178" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="179" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="180" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="181" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="182" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="183" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="184" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="185" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="186" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="187" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="188" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="189" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="190" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="191" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="192" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="193" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="194" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="195" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="196" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="197" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="198" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="199" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="200" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="201" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="202" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="203" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="204" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="205" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="206" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="207" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="208" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="209" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="210" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="211" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="212" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="213" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="214" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="215" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="216" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="217" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="218" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="219" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="220" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="221" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="222" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="223" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="224" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="225" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="226" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="227" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="228" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="229" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="230" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="231" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="232" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="233" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="234" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="235" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="236" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="237" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="238" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="239" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="240" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="241" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="242" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="243" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="244" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="245" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="246" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="247" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="248" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="249" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="250" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="251" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="252" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="253" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="254" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="255" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="256" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="257" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="258" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="259" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="260" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="261" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="262" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="263" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="264" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="265" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="266" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="267" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="268" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="269" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="270" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="271" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="272" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="273" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="274" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="275" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="276" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="277" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="278" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="279" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="280" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="281" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="282" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="283" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="284" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="285" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="286" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="287" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="288" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="289" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="290" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="291" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="292" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="293" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="294" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="295" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="296" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="297" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="298" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="299" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="300" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="301" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="302" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="303" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="304" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="305" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="306" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="307" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="308" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="309" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="310" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="311" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="312" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="313" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="314" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="315" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="316" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="317" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="318" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="319" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="320" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="321" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="322" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="323" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="324" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="325" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="326" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="327" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="328" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="329" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="330" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="331" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="332" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="333" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="334" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="335" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="336" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="337" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="338" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="339" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="340" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="341" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="342" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="343" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="344" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="345" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="346" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="347" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="348" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="349" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="350" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="351" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="352" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="353" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="354" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="355" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="356" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="357" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="358" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="359" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="360" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="361" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="362" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="363" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="364" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="365" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="366" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="367" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="368" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="369" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="370" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="371" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="372" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="373" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="374" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="375" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="376" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="377" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="378" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="379" type="button" aria-pressed="false"></button></div>
-
-            <div class="captcha-grid-tile"><button class="captcha-button" id="380" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="381" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="382" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="383" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="384" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="385" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="386" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="387" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="388" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="389" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="390" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="391" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="392" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="393" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="394" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="395" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="396" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="397" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="398" type="button" aria-pressed="false"></button></div>
-            <div class="captcha-grid-tile"><button class="captcha-button" id="399" type="button" aria-pressed="false"></button></div>
-        </div>
-    </div>
-</div>
-<div class="captcha-foot">
-    <button class="captcha-verify" id="captcha-verify-button">VERIFY</button>
-</div>
-<div style="display: flex">
-    <label for="slider"></label>
-    <input type="range" id="slider" name="imageIndex" min="0" max="3" />
-    <output id="output" style="margin-left: 10px"></output>
-</div>
-<h4 id="solution">Solution</h4>
-<script>
-    const pressed = new Array(400).fill(0);
-    initCaptcha();
-
-    const images = ["gorilla.jpeg", "beans.jpg", "snipin.jpg", "traffic_terror.jpg"];
-    let imageIndex = 0;
-    let image = images[imageIndex];
-
-    document.getElementById("slider").addEventListener("input", changeImage);
-
-    changeImage();
-
-    function changeImage() {
-        imageIndex = document.getElementById("slider").value;
-        image = images[imageIndex];
-        pressed.fill(0);
-        document.querySelectorAll('.captcha-button').forEach(button => {
-            button.setAttribute('aria-pressed', 'false');
-            button.classList.remove('pressed');
-        });
-        document.getElementById("captcha-image").src = `captcha/images/${image}`;
-        document.getElementById("output").innerHTML = `<h4>${imageIndex}</h4>`;
-    }
-
-    async function initCaptcha() {
-        let buttons = [...document.getElementsByClassName('captcha-button')];
-
-        buttons.forEach(button => button.addEventListener('click', _ => {
-            if (button.getAttribute("aria-pressed") === "false") {
-                button.setAttribute("aria-pressed", "true");
-                pressed[button.id] = 1;
-                button.classList.add('pressed');
-            } else {
-                button.setAttribute("aria-pressed", "false");
-                pressed[button.id] = 0;
-                button.classList.remove('pressed');
+        function reset() {
+            selected.clear();
+            grid.style.backgroundImage = 'url("captcha/images/' + image.value + '")';
+            for (const tile of grid.children) {
+                tile.setAttribute('aria-pressed', 'false');
             }
-        }));
+            update();
+        }
 
-        document.getElementById("captcha-verify-button").onclick = () => printSolution(pressed);
-    }
+        for (let i = 0; i < 36; i++) {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.setAttribute('aria-label', 'Tile ' + i);
+            tile.setAttribute('aria-pressed', 'false');
+            tile.onclick = () => {
+                if (selected.has(i)) {
+                    selected.delete(i);
+                } else {
+                    selected.add(i);
+                }
+                tile.setAttribute('aria-pressed', String(selected.has(i)));
+                update();
+            };
+            grid.append(tile);
+        }
 
-    function printSolution(pressed) {
-        document.getElementById("solution").innerHTML = `<h2 id="solution">${pressed}</h2>`
-    }
-</script>
+        image.addEventListener('change', reset);
+        document.getElementById('clear').onclick = reset;
+        reset();
+    </script>
 </body>
 </html>

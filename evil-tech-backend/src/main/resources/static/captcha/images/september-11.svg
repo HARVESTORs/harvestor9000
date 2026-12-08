@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" role="img" aria-labelledby="title">
+    <title id="title">September 11 memorial illustration</title>
+    <rect width="640" height="260" fill="#e2e8f0"/>
+    <path d="M0 208H640V260H0Z" fill="#cbd5e1"/>
+    <g fill="#475569">
+        <path d="M208 52H278V208H208Z"/>
+        <path d="M302 52H372V208H302Z"/>
+        <path d="M238 22H248V52H238Z"/>
+    </g>
+    <g stroke="#94a3b8" stroke-width="2">
+        <path d="M222 58V202M236 58V202M250 58V202M264 58V202"/>
+        <path d="M316 58V202M330 58V202M344 58V202M358 58V202"/>
+    </g>
+    <text x="320" y="242" fill="#0f172a" font-family="system-ui,sans-serif" font-size="24" text-anchor="middle">September 11 — In remembrance</text>
+</svg>
