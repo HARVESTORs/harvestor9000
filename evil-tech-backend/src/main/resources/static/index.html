@@ -1274,8 +1274,8 @@
 <aside class="captcha" id="captcha">
     <div class="captcha-head">
         <div>
-            <h5>Select all squares with</h5>
-            <h2>Traffic lights</h2>
+            <h5 id="captchaTopText"></h5>
+            <h2 id="captchaBottomText"></h2>
         </div>
     </div>
     <div class="captcha-body">
@@ -1948,28 +1948,36 @@
             }[c]))
         }
 
-        async function mainCaptcha() {
-            const solution = setCaptchaImage();
-
-            let pressed = new Array(400);
-            pressed.fill(0);
-
+        function mainCaptcha(pressed, solution) {
             let buttons = [...document.getElementsByClassName('captcha-button')];
 
-            buttons.forEach(button => button.addEventListener('click', _ => {
-                if(button.getAttribute("aria-pressed") === "false") {
-                    button.setAttribute("aria-pressed", "true");
-                    pressed[button.id] = 1;
-                    button.classList.add('pressed');
+            function handleButtonClick() {
+                if (this.getAttribute("aria-pressed") === "false") {
+                    this.setAttribute("aria-pressed", "true");
+                    pressed[this.id] = 1;
+                    this.classList.add('pressed');
+                } else {
+                    this.setAttribute("aria-pressed", "false");
+                    pressed[this.id] = 0;
+                    this.classList.remove('pressed');
                 }
-                else {
-                    button.setAttribute("aria-pressed", "false");
-                    pressed[button.id] = 0;
-                    button.classList.remove('pressed');
-                }
-            }));
+            }
 
-            $("captcha-verify-button").onclick = () => verify(pressed, solution);
+            buttons.forEach(button => button.addEventListener('click', handleButtonClick));
+
+            $("captcha-verify-button").onclick = () => {
+                verify(pressed, solution);
+                buttons.forEach(button => button.removeEventListener('click', handleButtonClick));
+            }
+        }
+
+        function resetCaptcha() {
+            let buttons = [...document.getElementsByClassName('captcha-button')];
+
+            buttons.forEach(button => {
+                button.setAttribute("aria-pressed", "false");
+                button.classList.remove('pressed');
+            });
         }
 
         function openCaptcha() {
@@ -1978,11 +1986,33 @@
             document.body.classList.add('scroll-disabled');
         }
 
+        function closeCaptcha() {
+            $('captchaBackdrop').classList.remove('open');
+            $('captcha').classList.remove('open')
+            document.body.classList.remove('scroll-disabled');
+        }
+
         function setCaptchaImage() {
             const imageIndex = Math.floor(Math.random() * images.length);
             const randomImage = images[imageIndex];
 
             document.getElementById("captcha-image").src = `http://localhost:8080/captcha/images/${randomImage}`;
+            if (imageIndex === 0) {
+                document.getElementById("captchaTopText").innerText = "Select all squares with";
+                document.getElementById("captchaBottomText").innerText = "\"Traffic lights\"";
+            }
+            else if (imageIndex === 1) {
+                document.getElementById("captchaTopText").innerText = "Select all squares with";
+                document.getElementById("captchaBottomText").innerText = "Beans";
+            }
+            else if (imageIndex === 2) {
+                document.getElementById("captchaTopText").innerText = "Select all squares with";
+                document.getElementById("captchaBottomText").innerText = "-placeholder text-";
+            }
+            else if (imageIndex === 3) {
+                document.getElementById("captchaTopText").innerText = "Select all squares with";
+                document.getElementById("captchaBottomText").innerText = "Traffic lights";
+            }
 
             return captchaSolutionGenerator(imageIndex);
         }
@@ -1991,26 +2021,23 @@
             let solution = new Array(400);
             solution.fill(0);
 
-                if (images[imageIndex] === "gorilla.jpeg") {
-                    solution = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
-                }
-                if (images[imageIndex] === "beans.jpg") {
-                    solution = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
-                }
-                if (images[imageIndex] === "snipin.jpg") {
-                    solution = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
-                }
-                if (images[imageIndex] === "traffic_terror.jpg") {
-                    solution = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
-                }
+            if (images[imageIndex] === "gorilla.jpeg") {
+                solution = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0]
+            }
+            if (images[imageIndex] === "beans.jpg") {
+                solution = [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0]
+            }
+            if (images[imageIndex] === "snipin.jpg") {
+                solution = [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+            }
+            if (images[imageIndex] === "traffic_terror.jpg") {
+                solution = [0,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,0,0,0,0]
+            }
 
             return solution;
         }
 
         function verify(pressed, solution) {
-            console.log(pressed);
-            console.log(solution);
-
             let isSolution = true;
 
             for (let i = 0; i < solution.length; i++) {
@@ -2020,10 +2047,13 @@
             }
 
             if (isSolution) {
-                console.log("passed");
-            }
-            else {
-                console.log("failed");
+                toast("You have proven your humanness", "Now remove your item before it's too late");
+                resetCaptcha();
+                closeCaptcha();
+                openDrawerPostCaptcha();
+            } else {
+                toast("Verification failed", "Put some WD-40 on your gears and try again, robot")
+                mainCaptcha(pressed, solution);
             }
         }
 
@@ -2216,10 +2246,42 @@
                             <div class="right">
                                 <strong>${esc(money(line.lineTotal, cart.currency || 'HUF'))}</strong>
                                 <br>
-                                <button class="remove" data-remove-captcha="${esc(line.lineId)}">Remove + incur consequences</button>
+                                <button class="remove" id="removeButton" data-remove-captcha="${esc(line.lineId)}">Remove + incur consequences</button>
                             </div>
                         </div>`
             }).join('')
+        }
+
+        async function openDrawerPostCaptcha() {
+            $('drawerBackdrop').classList.add('open');
+            $('cartDrawer').classList.add('open')
+
+            state.cart = await api('/api/cart');
+            const cart = state.cart, items = cart?.items || [];
+            $('cartCount').textContent = items.reduce((n, i) => n + (i.quantity || 0), 0);
+            $('cartSubtotal').textContent = money(cart?.subtotal || 0, cart?.currency || 'HUF');
+            $('cartGrand').textContent = money(cart?.subtotal || 0, cart?.currency || 'HUF');
+            if (!items.length) {
+                $('cartBody').innerHTML = '<div class="empty">Your cart has not yet disappointed you.</div>';
+                return
+            }
+
+            $('cartBody').innerHTML = items.map(line => {
+                const s = catalog[line.product?.id] || {name: line.product?.name || line.product?.id};
+                return `<div class="cart-line">
+                            <div>
+                                <h4>${esc(s.name)}</h4>
+                                <small>Qty ${line.quantity} · ${line.elapsedMinutes ?? 0} min in cart</small>
+                            </div>
+                            <div class="right">
+                                <strong>${esc(money(line.lineTotal, cart.currency || 'HUF'))}</strong>
+                                <br>
+                                <button class="remove" id="removeButton" data-remove="${esc(line.lineId)}">Remove + incur consequences</button>
+                            </div>
+                        </div>`
+            }).join('')
+
+            return state.cart
         }
 
         function openDrawer() {
@@ -2403,9 +2465,8 @@
             if (cap) {
                 closeDrawer();
                 toast("Item removal failed", "Prove that you're not a robot");
-                setCaptchaImage();
                 openCaptcha();
-                await mainCaptcha();
+                mainCaptcha(new Array(400).fill(0), setCaptchaImage());
             }
 
             if (e.target.matches('[data-close-modal]')) {
