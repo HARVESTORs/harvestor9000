@@ -79,7 +79,7 @@
 <body>
 <div class="captcha-body">
     <div class="captcha-image-container">
-        <img class="captcha-image" id="captcha-image" src="http://localhost:8080/captcha/images/">
+        <img class="captcha-image" id="captcha-image" src="evil-tech-backend/src/main/resources/static/captcha/images/">
         <div class="captcha-grid">
             <div class="captcha-grid-tile"><button class="captcha-button" id="0" type="button" aria-pressed="false"></button></div>
             <div class="captcha-grid-tile"><button class="captcha-button" id="1" type="button" aria-pressed="false"></button></div>
@@ -504,7 +504,7 @@
     </div>
 </div>
 <div class="captcha-foot">
-    <button class="captcha-verify" id="captcha-verify-button">VERIFY</button>
+    <button class="captcha-verify" id="captcha-verify-button">GENERATE</button>
 </div>
 <div style="display: flex">
     <label for="slider"></label>
@@ -526,7 +526,7 @@
     function changeImage() {
         imageIndex = document.getElementById("slider").value;
         image = images[imageIndex]
-        document.getElementById("captcha-image").src = `http://localhost:8080/captcha/images/${image}`;
+        document.getElementById("captcha-image").src = `evil-tech-backend/src/main/resources/static/captcha/images/${image}`;
         document.getElementById("output").innerHTML = `<h4>${imageIndex}</h4>`;
     }
 
@@ -552,7 +552,7 @@
     }
 
     function printSolution(pressed) {
-        document.getElementById("solution").innerHTML = `<h2 id="solution">${pressed}</h2>`
+        document.getElementById("solution").innerHTML = `<h2 id="solution">if (images[imageIndex] === "${image}") {<br> solution = [${pressed}]<br>}</h2>`
     }
 </script>
 </body>
