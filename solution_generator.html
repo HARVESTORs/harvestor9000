@@ -508,7 +508,7 @@
 </div>
 <div style="display: flex">
     <label for="slider"></label>
-    <input type="range" id="slider" name="imageIndex" min="0" max="3" />
+    <input type="range" id="slider" name="imageIndex" min="0" max="" />
     <output id="output" style="margin-left: 10px"></output>
 </div>
 <h4 id="solution">Solution</h4>
@@ -516,9 +516,11 @@
     initCaptcha();
 
     const images = ["gorilla.jpeg", "beans.jpg", "snipin.jpg", "traffic_terror.jpg"];
+
     let imageIndex = 0;
     let image = images[imageIndex];
 
+    document.getElementById("slider").max = images.length - 1;
     document.getElementById("slider").addEventListener("input", changeImage);
 
     changeImage();
