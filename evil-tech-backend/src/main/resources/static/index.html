@@ -2488,7 +2488,11 @@
         $('labBtn').onclick = () => openModal('labModal');
         $('heroLabBtn').onclick = () => openModal('labModal');
         $('modalBackdrop').onclick = closeModals;
-        $('checkoutOpenBtn').onclick = () => {closeDrawer();openModal('checkoutModal')};
+        $('checkoutOpenBtn').onclick = () => {
+            closeDrawer();
+            $('quoteArea').innerHTML = `<div id="quoteArea"></div>`
+            openModal('checkoutModal');
+        };
         $('quoteBtn').onclick = () => createQuote().catch(handle);
         $('modalAddBtn').onclick = () => state.selected && addProduct(state.selected.id).catch(handle);
 
