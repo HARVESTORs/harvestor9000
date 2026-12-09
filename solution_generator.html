@@ -78,6 +78,8 @@
 </head>
 <body>
 <div class="captcha-body">
+    <label for="topText"></label><input type="text" id="topText" name="topText" placeholder="Top text" value="Select all squares with"><br><br>
+    <label for="bottomText"></label><input type="text" id="bottomText" name="bottomText" placeholder="Bottom text" value="Traffic lights"><br><br>
     <div class="captcha-image-container">
         <img class="captcha-image" id="captcha-image" src="evil-tech-backend/src/main/resources/static/captcha/images/">
         <div class="captcha-grid">
@@ -554,7 +556,19 @@
     }
 
     function printSolution(pressed) {
-        document.getElementById("solution").innerHTML = `<h2 id="solution">if (images[imageIndex] === "${image}") {<br> solution = [${pressed}]<br>}</h2>`
+        const topText = document.getElementById("topText").value;
+        const bottomText = document.getElementById("bottomText").value;
+
+        document.getElementById("solution").innerHTML =
+            `<h2 id="solution">
+            else if (randomImage === "${image}") {<br>
+                document.getElementById("captchaTopText").innerText = "${topText}";<br>
+                document.getElementById("captchaBottomText").innerText = "${bottomText}";<br>
+            }<br><br>
+
+            if (image === "${image}") {<br>
+                solution = [${pressed}]<br>
+            }</h2>`
     }
 </script>
 </body>
