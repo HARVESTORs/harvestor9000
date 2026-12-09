@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CAPTCHA solution editor</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 600px; margin: 24px auto; padding: 0 16px; }
+        .grid {
+            width: min(100%, 500px);
+            aspect-ratio: 1;
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            grid-template-rows: repeat(6, 1fr);
+            background-size: 100% 100%;
+            margin: 16px 0;
+        }
+        .grid button { border: 1px solid white; background: transparent; cursor: pointer; }
+        .grid button[aria-pressed="true"] { background: rgba(2, 132, 199, .45); outline: 3px solid #0284c7; outline-offset: -3px; }
+        output { display: block; overflow-wrap: anywhere; padding: 16px 0; font-family: monospace; }
+    </style>
+</head>
+<body>
+    <h1>CAPTCHA solution editor</h1>
+    <p>Select the tiles that belong to the answer. Indices start at 0 in the top-left and go row by row. Paste the array into <code>captcha-data.js</code>.</p>
+    <label>Image
+        <select id="image">
+
+        </select>
+    </label>
+    <div class="grid" id="grid" role="group" aria-label="Solution tiles"></div>
+    <button id="clear" type="button">Clear</button>
+    <output id="solution">[]</output>
+    <script src="captcha-data.js"></script>
+    <script>
+        const grid = document.getElementById('grid');
+        const image = document.getElementById('image');
+        const solution = document.getElementById('solution');
+        const selected = new Set();
+        const {originals, galleries, snow} = CaptchaData;
+        const photos = [...originals, ...galleries.flatMap(category => [...category.yes, ...category.no]), ...snow];
+        for (const photo of photos) {
+            const option = document.createElement('option');
+            option.value = photo.file;
+            option.textContent = photo.file;
+            image.append(option);
+        }
+
+        function update() {
+            solution.textContent = JSON.stringify([...selected].sort((a, b) => a - b));
+        }
+
+        function reset() {
+            selected.clear();
+            grid.style.backgroundImage = 'url("captcha/images/' + image.value + '")';
+            for (const tile of grid.children) {
+                tile.setAttribute('aria-pressed', 'false');
+            }
+            update();
+        }
+
+        for (let i = 0; i < 36; i++) {
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.setAttribute('aria-label', 'Tile ' + i);
+            tile.setAttribute('aria-pressed', 'false');
+            tile.onclick = () => {
+                if (selected.has(i)) {
+                    selected.delete(i);
+                } else {
+                    selected.add(i);
+                }
+                tile.setAttribute('aria-pressed', String(selected.has(i)));
+                update();
+            };
+            grid.append(tile);
+        }
+
+        image.addEventListener('change', reset);
+        document.getElementById('clear').onclick = reset;
+        reset();
+    </script>
+</body>
+</html>

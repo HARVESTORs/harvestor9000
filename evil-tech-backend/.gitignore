@@ -6,3 +6,5 @@ data/
 *.log
 .idea/
 *.iml
+
+node_modules/

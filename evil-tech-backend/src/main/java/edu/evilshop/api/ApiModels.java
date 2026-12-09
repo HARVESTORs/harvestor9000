@@ -11,6 +11,9 @@ import java.time.Instant;
 import java.util.List;
 
 public final class ApiModels {
+    public static final int MAX_CART_QUANTITY = 10;
+    public static final long MAX_ADVANCE_SECONDS = 86400;
+
     private ApiModels() {}
 
     public record CreateSession(@NotBlank @Pattern(regexp = "[A-Za-z0-9 _-]{1,32}") String alias,
@@ -22,7 +25,7 @@ public final class ApiModels {
                                 boolean charging) {}
 
     public record AddItem(@NotBlank String productId,
-                          @Min(1) @Max(19990) int quantity) {}
+                          @Min(1) @Max(MAX_CART_QUANTITY) int quantity) {}
 
     public record QuoteRequest(@Min(0) @Max(36) int months,
                                @Size(max = 24) String coupon,
@@ -34,7 +37,7 @@ public final class ApiModels {
 
     public record TranscriptRequest(@NotBlank @Size(max = 999999) String transcript) {}
 
-    public record AdvanceRequest(@Min(1) @Max(9999999) long seconds) {}
+    public record AdvanceRequest(@Min(1) @Max(MAX_ADVANCE_SECONDS) long seconds) {}
 
     public record CartLine(String lineId,
                            Product product,

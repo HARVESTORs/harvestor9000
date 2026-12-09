@@ -11,6 +11,8 @@ public final class PricingEngine {
     private static final BigDecimal ONE = BigDecimal.ONE;
     // Keep compounded factors small enough to persist as ordinary JSON numbers.
     private static final MathContext COMPOUND_PRECISION = MathContext.DECIMAL128;
+    public static final int MAX_REFRESH_COUNT = 20;
+    public static final long MAX_CART_MINUTES = 1440;
     private static final BigDecimal REFRESH_MULTIPLIER = new BigDecimal("1.20");
     private static final BigDecimal CART_MINUTE_MULTIPLIER = new BigDecimal("1.005");
 
@@ -35,10 +37,10 @@ public final class PricingEngine {
             if (smartnessScore < 0 || smartnessScore > 100) {
                 throw new IllegalArgumentException("Simulated smartness score must be between 0 and 100");
             }
-            if (refreshCount < 0 || refreshCount > 2000) {
+            if (refreshCount < 0 || refreshCount > MAX_REFRESH_COUNT) {
                 throw new IllegalArgumentException("Refresh count must be between 0 and 20");
             }
-            if (cartMinutes < 0 || cartMinutes > 999999) {
+            if (cartMinutes < 0 || cartMinutes > MAX_CART_MINUTES) {
                 throw new IllegalArgumentException("Cart minutes must be between 0 and 1440");
             }
         }
@@ -77,31 +79,36 @@ public final class PricingEngine {
         List<Adjustment> adjustments = new ArrayList<>();
         BigDecimal price = normalizedBase;
         BigDecimal osMultiplier = switch (context.os()) {
-            case MACOS, IOS -> new BigDecimal("55.15");
+            case MACOS, IOS -> new BigDecimal("1.15");
             case WINDOWS -> new BigDecimal("1.05");
             case ANDROID -> new BigDecimal("1.08");
             case LINUX, UNKNOWN -> ONE;
         };
-        price = apply(price, osMultiplier);
+        price = apply(price, osMultiplier, "OS_MARGIN", "Operating system margin", adjustments);
 
         if (context.batteryPercent() != null && context.batteryPercent() <= 20 && ! context.charging()) {
-            price = apply(price, new BigDecimal("1.15"));
+            price = apply(price, new BigDecimal("1.15"), "LOW_BATTERY_SURCHARGE", "Low battery surcharge", adjustments);
         }
 
         BigDecimal scoreMultiplier =
                 ONE.add(BigDecimal.valueOf(100L - context.smartnessScore()).multiply(new BigDecimal("0.002")));
-        price = apply(price, scoreMultiplier);
-        price = apply(price, REFRESH_MULTIPLIER.pow(context.refreshCount(), COMPOUND_PRECISION));
-        price = apply(price, CART_MINUTE_MULTIPLIER.pow((int) context.cartMinutes(), COMPOUND_PRECISION));
+        price = apply(price, scoreMultiplier, "SMARTNESS_SURCHARGE", "Synthetic score surcharge", adjustments);
+        price = apply(price, REFRESH_MULTIPLIER.pow(context.refreshCount(), COMPOUND_PRECISION),
+                "REFRESH_SURCHARGE", "Refresh surcharge", adjustments);
+        price = apply(price, CART_MINUTE_MULTIPLIER.pow((int) context.cartMinutes(), COMPOUND_PRECISION),
+                "DYNAMIC_INFLATION_ADJUSTMENT", "Cart inflation", adjustments);
 
-        return new Quote(normalizedBase, price, adjustments,"HUF");
+        return new Quote(normalizedBase, price, adjustments, "HUF");
     }
 
-    private static BigDecimal apply(BigDecimal price, BigDecimal multiplier) {
+    private static BigDecimal apply(BigDecimal price, BigDecimal multiplier, String code, String label,
+                                    List<Adjustment> adjustments) {
         if (multiplier.compareTo(ONE) == 0) {
             return price;
         }
         BigDecimal adjusted = money(price.multiply(multiplier));
+        // use the rounded difference so base price + adjustments gives the quoted price
+        adjustments.add(new Adjustment(code, label, multiplier, adjusted.subtract(price)));
         return adjusted;
     }
 

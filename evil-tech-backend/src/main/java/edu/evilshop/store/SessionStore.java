@@ -36,7 +36,7 @@ public class SessionStore {
     public synchronized Map<String, Object> create(String alias) {
         if (db.queryForObject("SELECT COUNT(*) FROM shop_session", Integer.class) >= sessionLimit)
             throw new ShopException(429, "SESSION_LIMIT",
-                    "The demo reached its 1000-session limit. Reset the local database to start fresh.");
+                    "The demo reached its " + sessionLimit + "-session limit. Reset the local database to start fresh.");
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
@@ -51,8 +51,10 @@ public class SessionStore {
                 "alias", alias,
                 "smartnessScore", state.smartnessScore,
                 "simulated", true,
-                "notice", "University simulation: fictional identities, fabricated persuasion, mock payments. " +
-                          "Keep the bearer token to resume this shopper.");
+                "notice", """
+                          University simulation: fictional identities, fabricated persuasion, mock payments. 
+                          Keep the bearer token to resume this shopper.
+                          """);
     }
 
     public ShopState read(String token) { return load(hash(token), false); }
