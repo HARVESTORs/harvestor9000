@@ -115,7 +115,7 @@
             color: var(--text)
         }
 
-        .icon-btn, .ghost, .primary, .danger-btn, .captcha-verify {
+        .icon-btn, .ghost, .primary, .danger-btn, .captcha-verify, .captcha-giveup {
             border: 1px solid var(--line);
             background: var(--panel);
             color: var(--text);
@@ -124,7 +124,7 @@
             transition: .18s ease
         }
 
-        .icon-btn:hover, .ghost:hover, .captcha-verify:hover {
+        .icon-btn:hover, .ghost:hover, .captcha-verify:hover, .captcha-giveup:hover {
             transform: translateY(-1px);
             border-color: #94a3b8
         }
@@ -669,9 +669,19 @@
         }
 
         .captcha-foot {
+            display: flex;
+            justify-content: space-between;
             padding: 18px 22px;
             border-top: 1px solid var(--line);
             background: #f1f5f9
+        }
+
+        .captcha-giveup {
+            background: #fecdd3;
+        }
+
+        .captcha-giveup:hover {
+            border-color: #e11d48;
         }
 
         .captcha-grid {
@@ -1705,6 +1715,7 @@
         </div>
     </div>
     <div class="captcha-foot">
+        <button class="captcha-giveup" id="captcha-giveup-button">Give up</button>
         <button class="captcha-verify" id="captcha-verify-button">VERIFY</button>
     </div>
 </aside>
@@ -1969,6 +1980,10 @@
                 verify(pressed, solution);
                 buttons.forEach(button => button.removeEventListener('click', handleButtonClick));
             }
+            $("captcha-giveup-button").onclick = () => {
+                giveup()
+                buttons.forEach(button => button.removeEventListener('click', handleButtonClick));
+            }
         }
 
         function resetCaptcha() {
@@ -2042,6 +2057,12 @@
                 toast("Verification failed", "Put some WD-40 on your gears and try again, robot")
                 mainCaptcha(pressed, solution);
             }
+        }
+
+        function giveup() {
+            toast("Verification cancelled", "Your wallet's not gonna like this one");
+            resetCaptcha();
+            closeCaptcha();
         }
 
         function log(title, data) {
